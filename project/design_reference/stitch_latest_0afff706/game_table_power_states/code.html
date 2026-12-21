@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Game Table — Power States</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D4AF37',
+        'on-primary': '#0A1128',
+        'gold-light': '#F4E3A1',
+        'gold-dark': '#8A6D1F',
+        'felt': '#0B3D2E',
+        'felt-vignette': '#062218',
+        'navy': '#0A1128',
+        'surface': '#0B3D2E',
+        'on-surface': '#F5EFE0',
+        'surface-container': '#0A1128',
+        'on-surface-container': '#F5EFE0',
+        'surface-container-low': '#062218',
+        'on-surface-variant': '#A8B0A5',
+        'card-face': '#FAF6EC',
+        'on-card-face': '#14161C',
+        'card-low': '#1E7A56',
+        'card-mid': '#1B2A5A',
+        'card-high': '#B3202A',
+        'suit-red': '#B3202A',
+        'suit-black': '#14161C',
+        'amber-glow': '#FFB547',
+        'success': '#2ECC71',
+        'danger': '#C0392B',
+        'on-danger': '#FAF6EC',
+        'outline': '#8A6D1F',
+        'outline-variant': '#1C5945',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'arabic-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-flip': '240ms',
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .felt-table-bg {
+      background: radial-gradient(circle at 50% 45%, #0B3D2E 0%, #062218 88%);
+    }
+    .gold-foil-btn {
+      background: linear-gradient(135deg, #F4E3A1 0%, #D4AF37 50%, #8A6D1F 100%);
+      box-shadow: 0 8px 20px -4px rgba(2, 12, 8, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .playing-card-shadow {
+      box-shadow: 0 8px 18px -4px rgba(2, 12, 8, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .amber-pulse-card {
+      box-shadow: 0 0 18px rgba(255, 181, 71, 0.78);
+    }
+  </style>
+</head>
+<body class="bg-felt-vignette text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto felt-table-bg relative flex flex-col justify-between px-gutter-md pt-12 pb-7 overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <svg class="w-0 h-0 absolute pointer-events-none" aria-hidden="true">
+      <defs>
+        <radialGradient id="burgundyField" cx="50%" cy="50%" r="62%"><stop offset="0%" stop-color="#6A1B2E"></stop><stop offset="55%" stop-color="#450F1C"></stop><stop offset="100%" stop-color="#27060F"></stop></radialGradient>
+        <radialGradient id="medallionCore" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#3E0C18"></stop><stop offset="100%" stop-color="#1E040A"></stop></radialGradient>
+        <linearGradient id="goldFoil" x1="0" y1="0" x2="600" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9A7B2C"></stop><stop offset="28%" stop-color="#F7E8AC"></stop><stop offset="52%" stop-color="#D4AF37"></stop><stop offset="76%" stop-color="#F7E8AC"></stop><stop offset="100%" stop-color="#9A7B2C"></stop></linearGradient>
+        <linearGradient id="goldFoilVert" x1="300" y1="220" x2="300" y2="620" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FAF0C3"></stop><stop offset="50%" stop-color="#D4AF37"></stop><stop offset="100%" stop-color="#8A6D1F"></stop></linearGradient>
+        <linearGradient id="diagonalSheen" x1="0" y1="0" x2="600" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.16"></stop><stop offset="36%" stop-color="#F4E3A1" stop-opacity="0.05"></stop><stop offset="55%" stop-color="#1E040A" stop-opacity="0"></stop><stop offset="100%" stop-color="#F4E3A1" stop-opacity="0.08"></stop></linearGradient>
+        <pattern id="guillocheMaster" width="36" height="36" patternUnits="userSpaceOnUse">
+          <path d="M18 0L36 18L18 36L0 18Z" stroke="#E5C466" stroke-width="1.45" stroke-opacity="0.65"></path>
+          <path d="M18 5L31 18L18 31L5 18Z" stroke="#B68F34" stroke-width="1.05" stroke-opacity="0.68"></path>
+          <circle cx="0" cy="0" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle><circle cx="36" cy="0" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle>
+          <circle cx="0" cy="36" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle><circle cx="36" cy="36" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle>
+          <circle cx="18" cy="18" r="6.5" stroke="#F4E3A1" stroke-width="0.85" stroke-opacity="0.5"></circle><circle cx="18" cy="18" r="2" fill="#F4E3A1" fill-opacity="0.62"></circle>
+        </pattern>
+        <clipPath id="innerFieldClip"><rect x="30" y="30" width="540" height="780" rx="8"></rect></clipPath>
+      </defs>
+      <symbol id="card-back-master" viewBox="0 0 600 840">
+        <rect width="600" height="840" rx="14" fill="#FAF6EC"></rect>
+        <rect x="6" y="6" width="588" height="828" rx="12" fill="url(#burgundyField)"></rect>
+        <g clip-path="url(#innerFieldClip)">
+          <rect x="30" y="30" width="540" height="780" fill="url(#guillocheMaster)"></rect>
+          <g stroke="#F4E3A1" stroke-opacity="0.42" fill="none"><circle cx="300" cy="420" r="244" stroke-width="1.6" stroke-dasharray="5 6"></circle><circle cx="300" cy="420" r="216" stroke-width="1.4"></circle><circle cx="300" cy="420" r="188" stroke-width="1.6" stroke-dasharray="2 4"></circle></g>
+          <g id="cb-top-band" stroke="url(#goldFoil)" stroke-opacity="0.78"><path d="M116 30L300 136L484 30" stroke-width="2"></path><path d="M176 30L300 100L424 30" stroke-width="1.4"></path><line x1="300" y1="30" x2="300" y2="180" stroke-width="1.6"></line><path d="M206 108H394" stroke-width="1.2" stroke-opacity="0.65"></path></g>
+          <use href="#cb-top-band" transform="rotate(180 300 420)"></use>
+        </g>
+        <rect x="16" y="16" width="568" height="808" rx="10" stroke="url(#goldFoil)" stroke-width="4.5" fill="none"></rect>
+        <rect x="30" y="30" width="540" height="780" rx="8" stroke="url(#goldFoil)" stroke-width="1.8" stroke-opacity="0.92" fill="none"></rect>
+        <rect x="37" y="37" width="526" height="766" rx="5" stroke="#F4E3A1" stroke-width="0.9" stroke-opacity="0.55" fill="none"></rect>
+        <g id="cb-corner" stroke="url(#goldFoil)" stroke-width="2.4" fill="#2A0710"><path d="M38 96V42C38 39.8 39.8 38 42 38H96" fill="none"></path><path d="M47 78V49H78" fill="none" stroke-width="1.5"></path><path d="M38 38L62 62" fill="none" stroke-width="1.4"></path><path d="M62 49L75 62L62 75L49 62Z" stroke-width="1.8"></path><circle cx="62" cy="62" r="3" fill="#F4E3A1" stroke="none"></circle></g>
+        <use href="#cb-corner" transform="translate(600, 0) scale(-1, 1)"></use><use href="#cb-corner" transform="translate(0, 840) scale(1, -1)"></use><use href="#cb-corner" transform="rotate(180 300 420)"></use>
+        <g stroke="url(#goldFoil)" stroke-linecap="round"><line x1="300" y1="224" x2="300" y2="254" stroke-width="2.6"></line><line x1="300" y1="586" x2="300" y2="616" stroke-width="2.6"></line><line x1="104" y1="420" x2="146" y2="420" stroke-width="2.6"></line><line x1="454" y1="420" x2="496" y2="420" stroke-width="2.6"></line><line x1="162" y1="282" x2="192" y2="312" stroke-width="2"></line><line x1="438" y1="558" x2="408" y2="528" stroke-width="2"></line><line x1="438" y1="282" x2="408" y2="312" stroke-width="2"></line><line x1="162" y1="558" x2="192" y2="528" stroke-width="2"></line></g>
+        <circle cx="300" cy="420" r="146" fill="#2A0710" stroke="url(#goldFoil)" stroke-width="5.5"></circle><circle cx="300" cy="420" r="133" stroke="url(#goldFoil)" stroke-width="1.8" stroke-opacity="0.9" fill="none"></circle><circle cx="300" cy="420" r="122" stroke="#F4E3A1" stroke-width="1.2" stroke-dasharray="3 4" stroke-opacity="0.8" fill="none"></circle><circle cx="300" cy="420" r="106" fill="url(#medallionCore)" stroke="url(#goldFoil)" stroke-width="2.4"></circle>
+        <g id="cb-crown"><path d="M300 240L323 267L300 294L277 267L300 240Z" fill="#2A0710" stroke="url(#goldFoil)" stroke-width="2.8"></path><path d="M287 267L293 258L300 264L307 258L313 267H287Z" fill="url(#goldFoil)"></path><circle cx="300" cy="276" r="2.8" fill="#FAF0C3"></circle></g>
+        <use href="#cb-crown" transform="rotate(180 300 420)"></use>
+        <ellipse cx="300" cy="420" rx="54" ry="19" transform="rotate(-24 300 420)" stroke="#D4AF37" stroke-width="1.8" stroke-opacity="0.65" fill="none"></ellipse><ellipse cx="300" cy="420" rx="45" ry="13.5" transform="rotate(-24 300 420)" stroke="#F4E3A1" stroke-width="1.1" stroke-opacity="0.55" fill="none"></ellipse>
+        <text x="300" y="468" text-anchor="middle" fill="url(#goldFoilVert)" font-family="&#39;Playfair Display&#39;, serif" font-size="146" font-weight="700">S</text>
+        <line x1="274" y1="420" x2="326" y2="420" stroke="#22050C" stroke-width="6" stroke-linecap="round"></line><line x1="276" y1="420" x2="324" y2="420" stroke="#FAF0C3" stroke-width="2" stroke-linecap="round"></line>
+        <g id="cb-wordmark"><line x1="174" y1="636" x2="232" y2="636" stroke="url(#goldFoil)" stroke-width="1.8"></line><text x="300" y="643" text-anchor="middle" fill="#FAF0C3" font-family="&#39;Playfair Display&#39;, serif" font-size="23" font-weight="700" letter-spacing="8">SCREW</text><line x1="368" y1="636" x2="426" y2="636" stroke="url(#goldFoil)" stroke-width="1.8"></line></g>
+        <use href="#cb-wordmark" transform="rotate(180 300 420)"></use>
+        <rect width="600" height="840" rx="14" fill="url(#diagonalSheen)" pointer-events="none"></rect>
+      </symbol>
+    </svg>
+    <div class="pointer-events-none absolute inset-x-3 top-10 bottom-5 rounded-xl border border-primary/20"></div>
+
+    <!-- Top Bar with State Switcher -->
+    <header class="relative z-10 flex items-center justify-between gap-gutter-xs">
+      <button type="button" aria-label="Pause game" class="w-9 h-9 rounded-full bg-navy border border-outline/60 text-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md">pause</span>
+      </button>
+
+      <div class="flex items-center gap-1 px-1 py-0.5 rounded-full bg-navy border border-amber-glow/70">
+        <button type="button" onclick="setPowerState(&#39;cmd&#39;)" id="ps-cmd" class="px-2.5 py-1 rounded-full font-label text-label-sm bg-amber-glow text-on-primary font-bold">Command</button>
+        <button type="button" onclick="setPowerState(&#39;screw&#39;)" id="ps-screw" class="px-2.5 py-1 rounded-full font-label text-label-sm text-on-surface-variant">Final Turn</button>
+        <button type="button" onclick="setPowerState(&#39;reveal&#39;)" id="ps-reveal" class="px-2.5 py-1 rounded-full font-label text-label-sm text-on-surface-variant">Reveal</button>
+      </div>
+
+      <span class="w-9 shrink-0"></span>
+    </header>
+
+    <!-- STATE 1 & 2: Table Arena -->
+    <div id="view-table" class="flex-1 flex flex-col justify-between py-gutter-xs">
+      <!-- TOP EDGE: Layla (Target #2 Pulsing Amber) -->
+      <section class="relative z-10 flex flex-col items-center gap-gutter-xs">
+        <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+          <span class="w-5 h-5 rounded-full bg-outline-variant text-on-surface font-label text-label-sm flex items-center justify-center">L</span>
+          <span class="font-label text-label-sm text-on-surface">Layla</span>
+          <span class="font-label text-label-sm text-on-surface-variant tabular-nums">18</span>
+        </div>
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <div class="w-9 h-12 rounded-sm bg-card-face playing-card-shadow overflow-hidden"><svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+          <div class="w-9 h-12 -translate-y-0.5 rounded-sm bg-card-face border-2 border-amber-glow amber-pulse-card animate-pulse overflow-hidden relative flex items-center justify-center">
+            <svg class="w-full h-full block opacity-75" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg>
+            <span class="w-3 h-3 rounded-full bg-amber-glow border border-navy absolute"></span>
+          </div>
+          <div class="w-9 h-12 rounded-sm bg-card-face playing-card-shadow overflow-hidden"><svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+          <div class="w-9 h-12 rounded-sm bg-card-face playing-card-shadow overflow-hidden"><svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+        </div>
+      </section>
+
+      <!-- MIDDLE ARENA -->
+      <section class="relative z-10 grid grid-cols-[56px_1fr_56px] items-center gap-gutter-xs my-gutter-xs">
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <div class="px-gutter-xs py-0.5 rounded-full bg-surface-container-low border border-outline-variant flex items-center gap-1">
+            <span class="font-label text-label-sm text-on-surface">Omar</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">14</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+          </div>
+        </div>
+
+        <!-- CENTER: Drawn Command Activation OR Final-Turn Banner -->
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <div id="banner-cmd" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-navy border border-amber-glow amber-pulse-card">
+            <span class="font-label text-label-sm text-amber-glow">Drawn: Take &amp; Give (خد وهات)</span>
+          </div>
+
+          <div id="banner-screw" class="hidden w-full rounded-lg bg-navy border-2 border-primary p-gutter-md text-center amber-pulse-card">
+            <p class="font-headline text-title-md text-primary">SCREW CALLED BY LAYLA!</p>
+            <p class="font-body text-label-sm text-on-surface mt-0.5">Final turn for each remaining player before reveal.</p>
+          </div>
+
+          <div class="flex items-center justify-center gap-gutter-sm">
+            <div class="relative w-14 h-20">
+              <div class="absolute inset-0 -translate-x-1 translate-y-1 -rotate-2 rounded-card bg-card-face border border-gold-dark/80"></div>
+              <div class="relative w-14 h-20 rounded-card bg-card-face playing-card-shadow overflow-hidden">
+                <svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg>
+              </div>
+            </div>
+
+            <svg class="w-7 h-7 text-amber-glow animate-pulse shrink-0" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 8C20 4 28 10 28 18M24 15L28 18L32 15"></path>
+              <path d="M28 32C20 36 12 30 12 22M16 25L12 22L8 25"></path>
+            </svg>
+
+            <!-- Drawn Take & Give Card -->
+            <div class="w-14 h-20 rounded-card bg-card-face p-1 border-2 border-amber-glow amber-pulse-card flex flex-col justify-between overflow-hidden">
+              <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-card-face p-1 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-0.5">
+                  <span class="font-arabic font-bold text-label-sm text-card-high leading-none">خد</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-glow"></span>
+                </div>
+                <div class="flex flex-col items-center justify-center gap-0.5 my-auto">
+                  <div class="w-6 h-6 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12C10 7 20 7 25 12M21 12H25V8"></path><path d="M26 20C22 25 12 25 7 20M11 20H7V24"></path></svg>
+                  </div>
+                  <span class="px-1 py-0.5 rounded bg-card-high text-card-face font-label text-[7px] font-bold leading-none">TAKE &amp; GIVE</span>
+                </div>
+                <span class="font-arabic font-bold text-[9px] text-card-high leading-none self-end px-1 pb-0.5">وهـات</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <div class="px-gutter-xs py-0.5 rounded-full bg-surface-container-low border border-outline-variant flex items-center gap-1">
+            <span class="font-label text-label-sm text-on-surface">Nora</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">22</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 -rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 -rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 -rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+            <div class="w-11 h-8 rounded-sm bg-card-face playing-card-shadow overflow-hidden flex items-center justify-center"><svg class="w-8 h-11 -rotate-90 shrink-0" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM EDGE: Karim (Distinguishing Drawn Power vs Held Card) -->
+      <section class="relative z-10 flex flex-col items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-xs rounded-full bg-navy border border-amber-glow amber-pulse-card">
+          <span class="w-6 h-6 rounded-full bg-amber-glow text-on-primary font-label text-label-sm flex items-center justify-center">K</span>
+          <span class="font-label text-label-lg text-on-surface">Karim • Blind Exchange</span>
+        </div>
+
+        <div class="p-gutter-sm rounded-lg border border-amber-glow/80 bg-surface-container-low/70 amber-pulse-card">
+          <div class="grid grid-cols-4 gap-gutter-sm">
+            <!-- Card 1: Selected for Blind Swap -->
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-16 h-24 -translate-y-1 rounded-card bg-card-face border-2 border-amber-glow amber-pulse-card animate-pulse overflow-hidden relative flex items-center justify-center">
+                <svg class="w-full h-full block opacity-70" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg>
+                <span class="w-7 h-7 rounded-full bg-navy/90 border border-amber-glow flex items-center justify-center absolute">
+                  <span class="material-symbols-outlined text-amber-glow text-title-md">swap_horiz</span>
+                </span>
+              </div>
+              <span class="font-label text-label-sm text-amber-glow font-bold tabular-nums">Swap #1</span>
+            </div>
+
+            <!-- Card 2: Held 7 in Hand (NO POWER, Scores 7 pts only) -->
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-16 h-24 rounded-card bg-card-face p-1 border border-outline flex flex-col justify-between overflow-hidden">
+                <div class="w-full h-full rounded-DEFAULT border border-outline/40 p-1 flex flex-col justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">7</span>
+                  <div class="flex flex-col items-center text-center my-auto">
+                    <span class="font-headline font-bold text-headline-md text-card-mid leading-none">7</span>
+                    <span class="font-label text-label-sm text-on-card-face leading-none mt-1">In Hand</span>
+                  </div>
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none self-end rotate-180">7</span>
+                </div>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">7 pts only</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-16 h-24 rounded-card bg-card-face playing-card-shadow overflow-hidden">
+                <svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">3</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-16 h-24 rounded-card bg-card-face playing-card-shadow overflow-hidden">
+                <svg class="w-full h-full block" viewBox="0 0 600 840" aria-hidden="true"><use href="#card-back-master"></use></svg>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">4</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Action Bar -->
+      <footer class="relative z-10 grid grid-cols-2 gap-gutter-sm pt-gutter-sm">
+        <button type="button" class="min-h-12 rounded-md bg-navy border border-outline/70 text-on-surface font-label text-label-lg flex items-center justify-center">
+          <span>Skip Command</span>
+        </button>
+        <button type="button" class="gold-foil-btn min-h-12 rounded-md text-on-primary font-label text-label-lg flex items-center justify-center">
+          <span>Confirm Exchange</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- STATE 3: Reveal & Round Scoring -->
+    <section id="view-reveal" class="hidden flex-1 flex-col justify-between py-gutter-md relative z-10">
+      <div class="text-center">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-navy border border-primary/60 font-label text-label-sm text-gold-light">Round 2 Reveal</span>
+        <h2 class="font-headline text-headline-md text-primary mt-2">Lowest Score Wins Round</h2>
+      </div>
+      <div class="flex flex-col gap-gutter-sm my-auto">
+        <div class="rounded-lg bg-navy border-2 border-primary p-gutter-md flex items-center justify-between">
+          <div>
+            <span class="font-label text-label-lg text-on-surface block">Karim (Winner)</span>
+            <span class="font-label text-label-sm text-on-surface-variant">-1 • 2 • 2 • Screw Driver (0)</span>
+          </div>
+          <span class="font-headline text-headline-md text-success font-bold">3 pts</span>
+        </div>
+        <div class="rounded-lg bg-navy border border-outline/50 p-gutter-md flex items-center justify-between">
+          <div>
+            <span class="font-label text-label-lg text-on-surface block">Layla (Called SCREW)</span>
+            <span class="font-label text-label-sm text-on-surface-variant">1 • 4 • 5 • Screw Driver (0)</span>
+          </div>
+          <span class="font-headline text-headline-md text-gold-light font-bold">10 pts</span>
+        </div>
+        <div class="rounded-lg bg-navy border border-outline/50 p-gutter-md flex items-center justify-between">
+          <div>
+            <span class="font-label text-label-lg text-on-surface block">Omar</span>
+            <span class="font-label text-label-sm text-on-surface-variant">2 • 5 • +20 • 0</span>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface font-bold">27 pts</span>
+        </div>
+        <div class="rounded-lg bg-navy border border-outline/50 p-gutter-md flex items-center justify-between">
+          <div>
+            <span class="font-label text-label-lg text-on-surface block">Nora</span>
+            <span class="font-label text-label-sm text-on-surface-variant">3 • 6 • Red SCREW (25) • 0</span>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface font-bold">34 pts</span>
+        </div>
+      </div>
+      <button type="button" onclick="setPowerState(&#39;cmd&#39;)" class="gold-foil-btn min-h-12 rounded-md text-on-primary font-label text-label-lg flex items-center justify-center">
+        Next Round
+      </button>
+    </section>
+  </main>
+  <script>
+    function setPowerState(s) {
+      const vt = document.getElementById('view-table');
+      const vr = document.getElementById('view-reveal');
+      const bc = document.getElementById('banner-cmd');
+      const bs = document.getElementById('banner-screw');
+      ['cmd', 'screw', 'reveal'].forEach(k => {
+        const b = document.getElementById('ps-' + k);
+        b.className = k === s
+          ? 'px-2.5 py-1 rounded-full font-label text-label-sm bg-amber-glow text-on-primary font-bold'
+          : 'px-2.5 py-1 rounded-full font-label text-label-sm text-on-surface-variant';
+      });
+      if (s === 'reveal') {
+        vt.classList.add('hidden'); vr.classList.remove('hidden'); vr.classList.add('flex');
+      } else {
+        vr.classList.add('hidden'); vr.classList.remove('flex'); vt.classList.remove('hidden');
+        if (s === 'screw') { bc.classList.add('hidden'); bs.classList.remove('hidden'); }
+        else { bs.classList.add('hidden'); bc.classList.remove('hidden'); }
+      }
+    }
+  </script>
+
+
+</body></html>
