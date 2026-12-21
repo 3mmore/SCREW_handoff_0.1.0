@@ -212,8 +212,12 @@ abstract class AppLocalizations {
   /// No description provided for @roundTurn.
   ///
   /// In en, this message translates to:
-  /// **'Round 2 • Turn 4'**
-  String get roundTurn;
+  /// **'Round {round} • Turn {turn}'**
+  ///
+  /// **Parameters:**
+  /// * `round`: The round number shown in the table header
+  /// * `turn`: The turn number shown in the table header
+  String roundTurn(int round, int turn);
 
   /// No description provided for @powerGuide.
   ///
@@ -224,8 +228,11 @@ abstract class AppLocalizations {
   /// No description provided for @deckCount.
   ///
   /// In en, this message translates to:
-  /// **'Deck (28)'**
-  String get deckCount;
+  /// **'Deck ({count})'**
+  ///
+  /// **Parameters:**
+  /// * `count`: Number of cards remaining in the draw deck
+  String deckCount(int count);
 
   /// No description provided for @discard.
   ///
@@ -976,6 +983,266 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Basra · choose one card to remove from your hand'**
   String get powerHintBasra;
+
+  /// No description provided for @basraPower.
+  ///
+  /// In en, this message translates to:
+  /// **'BASRA'**
+  String get basraPower;
+
+  /// No description provided for @roomInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Room invitation'**
+  String get roomInvitation;
+
+  /// No description provided for @joinRoomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Join room {code}?'**
+  ///
+  /// **Parameters:**
+  /// * `code`: The room code the player was invited to
+  String joinRoomPrompt(String code);
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @newFriendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New friend request received'**
+  String get newFriendRequest;
+
+  /// No description provided for @friendListUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend list updated'**
+  String get friendListUpdated;
+
+  /// No description provided for @noMatchingPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching username or friend code.'**
+  String get noMatchingPlayer;
+
+  /// No description provided for @notYourTurnMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not your turn.'**
+  String get notYourTurnMsg;
+
+  /// No description provided for @roomNotFoundMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Room code not found.'**
+  String get roomNotFoundMsg;
+
+  /// No description provided for @roomFullOrStartedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is full or already started.'**
+  String get roomFullOrStartedMsg;
+
+  /// No description provided for @playersNotReadyMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Every seated player must be ready.'**
+  String get playersNotReadyMsg;
+
+  /// No description provided for @hostOnlyMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can do that.'**
+  String get hostOnlyMsg;
+
+  /// No description provided for @chooseValidDistinctMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose valid, distinct cards.'**
+  String get chooseValidDistinctMsg;
+
+  /// No description provided for @cannotConnectNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect to the SCREW server. Set SCREW_SERVER_URL to its HTTPS/WSS address.'**
+  String get cannotConnectNotice;
+
+  /// No description provided for @connectingToGameServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to game server…'**
+  String get connectingToGameServer;
+
+  /// No description provided for @tabRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get tabRooms;
+
+  /// No description provided for @tabFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get tabFriends;
+
+  /// No description provided for @onlinePlayNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Online play uses the configured server. Share the six-character room code with friends.'**
+  String get onlinePlayNotice;
+
+  /// No description provided for @roomCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room code'**
+  String get roomCodeLabel;
+
+  /// No description provided for @connectingToServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the configured SCREW server…'**
+  String get connectingToServer;
+
+  /// No description provided for @seatsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{capacity} seats'**
+  ///
+  /// **Parameters:**
+  /// * `count`: Number of seated players
+  /// * `capacity`: Room capacity
+  String seatsCount(int count, int capacity);
+
+  /// No description provided for @startMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Start match'**
+  String get startMatch;
+
+  /// No description provided for @invitePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite {name}'**
+  ///
+  /// **Parameters:**
+  /// * `name`: Display name of the friend to invite
+  String invitePlayer(String name);
+
+  /// No description provided for @leaveRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get leaveRoom;
+
+  /// No description provided for @searchPlayersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search @username or friend code'**
+  String get searchPlayersHint;
+
+  /// No description provided for @searchPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search players'**
+  String get searchPlayers;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addFriend;
+
+  /// No description provided for @friendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent.'**
+  String get friendRequestSent;
+
+  /// No description provided for @playerOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get playerOnline;
+
+  /// No description provided for @playerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get playerOffline;
+
+  /// No description provided for @friendRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get friendRequestsTitle;
+
+  /// No description provided for @guestIdentityNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest identity and friend code are stored by the configured server. Keep your friend code private to people you want to add.'**
+  String get guestIdentityNotice;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayNameLabel;
+
+  /// No description provided for @saveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveLabel;
+
+  /// No description provided for @roomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'ROOM {code}'**
+  ///
+  /// **Parameters:**
+  /// * `code`: The room code
+  String roomBadge(String code);
+
+  /// No description provided for @roundBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'R{round}/{rounds}'**
+  ///
+  /// **Parameters:**
+  /// * `round`: Current round number
+  /// * `rounds`: Total rounds in the match
+  String roundBadge(int round, int rounds);
+
+  /// No description provided for @secondsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  ///
+  /// **Parameters:**
+  /// * `seconds`: Seconds remaining on the turn timer
+  String secondsBadge(int seconds);
+
+  /// No description provided for @playerCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Player card {index}'**
+  ///
+  /// **Parameters:**
+  /// * `index`: 1-based index of the opponent card
+  String playerCardSemantics(int index);
+
+  /// No description provided for @friendCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend code {code}'**
+  ///
+  /// **Parameters:**
+  /// * `code`: The player's friend code
+  String friendCodeLabel(String code);
 }
 
 class _AppLocalizationsDelegate

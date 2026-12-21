@@ -705,7 +705,7 @@ class _ActionBar extends StatelessWidget {
         const SizedBox(width: 7),
         Expanded(
             child: _OutlineButton(
-          label: 'BASRA',
+          label: l.basraPower,
           icon: Icons.delete_sweep_outlined,
           onPressed: session.selectedBasraSlot == null || session.game.topDiscard == null
               ? null

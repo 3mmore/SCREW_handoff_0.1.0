@@ -96,9 +96,10 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
     }
     if (m['type'] == 'friend.request' || m['type'] == 'friend.updated') {
       unawaited(_refreshFriends());
+      final l = AppLocalizations.of(context)!;
       _toast(m['type'] == 'friend.request'
-          ? 'New friend request received'
-          : 'Friend list updated');
+          ? l.newFriendRequest
+          : l.friendListUpdated);
     }
     if (m['type'] == 'error')
       _toast(_friendlyError(m['error']?.toString() ?? 'unknown'));
@@ -108,21 +109,24 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
   Future<void> _showRoomInvite(String code) async {
     final join = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: screwNavy,
-        title:
-            const Text('Room invitation', style: TextStyle(color: screwGold)),
-        content:
-            Text('Join room $code?', style: const TextStyle(color: screwIvory)),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Later')),
-          FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Join room')),
-        ],
-      ),
+      builder: (dialogContext) {
+        final l = AppLocalizations.of(dialogContext)!;
+        return AlertDialog(
+          backgroundColor: screwNavy,
+          title:
+              Text(l.roomInvitation, style: const TextStyle(color: screwGold)),
+          content: Text(l.joinRoomPrompt(code),
+              style: const TextStyle(color: screwIvory)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l.later)),
+            FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l.joinRoom)),
+          ],
+        );
+      },
     );
     if (join == true && mounted) {
       _send({'type': 'room.join', 'code': code});
@@ -138,24 +142,25 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
       if (friendSearchResults.isEmpty)
-        _toast('No matching username or friend code.');
+        _toast(AppLocalizations.of(context)!.noMatchingPlayer);
       if (mounted) setState(() {});
     } on Object catch (e) {
       _toast(e.toString());
     }
   }
 
-  String _friendlyError(String code) => switch (code) {
-        'not_your_turn' => 'It is not your turn.',
-        'room_not_found' => 'Room code not found.',
-        'room_full_or_started' => 'This room is full or already started.',
-        'players_not_ready' => 'Every seated player must be ready.',
-        'host_only' => 'Only the host can do that.',
-        'invalid_slot' ||
-        'select_two_distinct_slots' =>
-          'Choose valid, distinct cards.',
-        _ => code.replaceAll('_', ' '),
-      };
+  String _friendlyError(String code) {
+    final l = AppLocalizations.of(context)!;
+    return switch (code) {
+      'not_your_turn' => l.notYourTurnMsg,
+      'room_not_found' => l.roomNotFoundMsg,
+      'room_full_or_started' => l.roomFullOrStartedMsg,
+      'players_not_ready' => l.playersNotReadyMsg,
+      'host_only' => l.hostOnlyMsg,
+      'invalid_slot' || 'select_two_distinct_slots' => l.chooseValidDistinctMsg,
+      _ => code.replaceAll('_', ' '),
+    };
+  }
   void _toast(String value) {
     if (mounted)
       ScaffoldMessenger.of(context)
@@ -208,22 +213,20 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
             icon: const Icon(Icons.refresh, color: screwGold))
       ]),
       if (problem != null && client.identity == null)
-        _Notice(
-            text:
-                'Cannot connect to the SCREW server. Set SCREW_SERVER_URL to its HTTPS/WSS address. ${problem.toString()}'),
+        _Notice(text: '${l.cannotConnectNotice} ${problem.toString()}'),
       if (client.identity != null)
         _IdentityChip(identity: client.identity!, onEdit: _editName),
       if (!client.ready && client.identity != null)
-        const _Notice(text: 'Connecting to game server…'),
+        _Notice(text: l.connectingToGameServer),
       TabBar(
           controller: tabs,
           labelColor: screwGold,
           unselectedLabelColor: screwMuted,
           indicatorColor: screwGold,
-          tabs: const [
-            Tab(text: 'Rooms'),
-            Tab(text: 'Friends'),
-            Tab(text: 'Profile')
+          tabs: [
+            Tab(text: l.tabRooms),
+            Tab(text: l.tabFriends),
+            Tab(text: l.profile)
           ]),
       Expanded(
           child: TabBarView(
@@ -233,14 +236,13 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
   }
 
   Widget _roomsTab() {
+    final l = AppLocalizations.of(context)!;
     if (room != null) return _roomLobby(room!);
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const _Notice(
-          text:
-              'Online play uses the configured server. Share the six-character room code with friends.'),
+      _Notice(text: l.onlinePlayNotice),
       const SizedBox(height: 15),
       _ActionButton(
-          label: 'Create room',
+          label: l.createRoom,
           icon: Icons.add_circle_outline,
           onTap: client.ready
               ? () => _send({'type': 'room.create', 'capacity': 4})
@@ -253,9 +255,9 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
           autofocus: widget.startInJoinMode,
           onChanged: (_) => setState(() {}),
           style: const TextStyle(color: screwIvory),
-          decoration: _field('Room code')),
+          decoration: _field(l.roomCodeLabel)),
       _ActionButton(
-          label: 'Join room',
+          label: l.joinRoom,
           icon: Icons.meeting_room_outlined,
           onTap: client.ready && joinCode.text.trim().length == 6
               ? () => _send({
@@ -266,14 +268,14 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
       const SizedBox(height: 18),
       if (!client.ready)
         Text(
-          client.lastError?.toString() ??
-              'Connecting to the configured SCREW server…',
+          client.lastError?.toString() ?? l.connectingToServer,
           style: const TextStyle(color: screwMuted, fontSize: 11),
         ),
     ]);
   }
 
   Widget _roomLobby(Map<String, dynamic> r) {
+    final l = AppLocalizations.of(context)!;
     final people = (r['players'] as List? ?? const []).cast<Map>();
     final host = people
         .any((p) => p['host'] == true && p['id'] == client.identity?['id']);
@@ -285,8 +287,8 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: screwGold)),
         child: Column(children: [
-          const Text('ROOM CODE',
-              style: TextStyle(color: screwMuted, letterSpacing: 2)),
+          Text(l.roomCodeLabel.toUpperCase(),
+              style: const TextStyle(color: screwMuted, letterSpacing: 2)),
           const SizedBox(height: 5),
           SelectableText(roomCode ?? '',
               style: const TextStyle(
@@ -295,7 +297,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                   fontWeight: FontWeight.w800,
                   letterSpacing: 5)),
           const SizedBox(height: 3),
-          Text('${people.length}/${r['capacity']} seats',
+          Text(l.seatsCount(people.length, (r['capacity'] as int?) ?? 0),
               style: const TextStyle(color: screwMuted)),
         ]),
       ),
@@ -324,7 +326,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                     'ready': p['ready'] != true,
                   }),
                   child: Text(
-                    p['ready'] == true ? 'Ready ✓' : 'Ready',
+                    p['ready'] == true ? '${l.readyLabel} ✓' : l.readyLabel,
                     style: const TextStyle(color: screwGold),
                   ),
                 ),
@@ -333,7 +335,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
         ),
       if (host)
         _ActionButton(
-            label: 'Start match',
+            label: l.startMatch,
             icon: Icons.play_arrow,
             onTap: people.length >= 2 && people.every((p) => p['ready'] == true)
                 ? () =>
@@ -351,19 +353,20 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                       'playerId': f['id']
                     }),
                 icon: const Icon(Icons.send, size: 15),
-                label: Text('Invite ${f['displayName']}',
+                label: Text(l.invitePlayer('${f['displayName']}'),
                     style: const TextStyle(color: screwGoldLight))),
       TextButton(
           onPressed: () {
             _send({'type': 'room.leave', 'code': roomCode});
             setState(() => room = null);
           },
-          child: const Text('Leave room',
-              style: TextStyle(color: Colors.redAccent))),
+          child: Text(l.leaveRoom,
+              style: const TextStyle(color: Colors.redAccent))),
     ]);
   }
 
   Widget _friendsTab() {
+    final l = AppLocalizations.of(context)!;
     final data = friendData;
     return ListView(padding: const EdgeInsets.all(16), children: [
       Row(children: [
@@ -372,11 +375,11 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                 controller: friendCode,
                 textCapitalization: TextCapitalization.characters,
                 style: const TextStyle(color: screwIvory),
-                decoration: _field('Search @username or friend code'),
+                decoration: _field(l.searchPlayersHint),
                 onSubmitted: (_) => _searchPlayers())),
         const SizedBox(width: 8),
         IconButton(
-            tooltip: 'Search players',
+            tooltip: l.searchPlayers,
             onPressed: _searchPlayers,
             icon: const Icon(Icons.search, color: screwGold))
       ]),
@@ -397,12 +400,12 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                 friendSearchResults = [];
                 friendCode.clear();
                 await _refreshFriends();
-                _toast('Friend request sent.');
+                _toast(l.friendRequestSent);
               } on Object catch (e) {
                 _toast(e.toString());
               }
             },
-            child: const Text('Add', style: TextStyle(color: screwGold)),
+            child: Text(l.addFriend, style: const TextStyle(color: screwGold)),
           ),
         ),
       const SizedBox(height: 12),
@@ -412,7 +415,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                 color: f['online'] == true ? Colors.greenAccent : screwMuted),
             title: Text(f['displayName'].toString(),
                 style: const TextStyle(color: screwIvory)),
-            subtitle: Text(f['online'] == true ? 'Online' : 'Offline',
+            subtitle: Text(f['online'] == true ? l.playerOnline : l.playerOffline,
                 style: const TextStyle(color: screwMuted)),
             trailing: IconButton(
                 onPressed: () async {
@@ -422,7 +425,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                 icon: const Icon(Icons.person_remove_outlined,
                     color: screwMuted))),
       const SizedBox(height: 12),
-      const Text('Friend requests', style: TextStyle(color: screwGoldLight)),
+      Text(l.friendRequestsTitle, style: const TextStyle(color: screwGoldLight)),
       for (final r in (data?['incoming'] as List? ?? const []).cast<Map>())
         ListTile(
             title: Text(
@@ -445,30 +448,33 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
     ]);
   }
 
-  Widget _profileTab() =>
-      ListView(padding: const EdgeInsets.all(16), children: [
-        if (client.identity != null)
-          _IdentityChip(identity: client.identity!, onEdit: _editName),
-        const SizedBox(height: 12),
-        const _Notice(
-            text:
-                'Guest identity and friend code are stored by the configured server. Keep your friend code private to people you want to add.')
-      ]);
+  Widget _profileTab() {
+    final l = AppLocalizations.of(context)!;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      if (client.identity != null)
+        _IdentityChip(identity: client.identity!, onEdit: _editName),
+      const SizedBox(height: 12),
+      _Notice(text: l.guestIdentityNotice)
+    ]);
+  }
   Future<void> _editName() async {
     name.text = client.identity?['displayName']?.toString() ?? '';
     final value = await showDialog<String>(
         context: context,
-        builder: (c) => AlertDialog(
-                title: const Text('Display name'),
-                content: TextField(controller: name, maxLength: 22),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(c),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () => Navigator.pop(c, name.text),
-                      child: const Text('Save'))
-                ]));
+        builder: (c) {
+          final l = AppLocalizations.of(c)!;
+          return AlertDialog(
+              title: Text(l.displayNameLabel),
+              content: TextField(controller: name, maxLength: 22),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(c),
+                    child: Text(l.cancel)),
+                TextButton(
+                    onPressed: () => Navigator.pop(c, name.text),
+                    child: Text(l.saveLabel))
+              ]);
+        });
     if (value == null) return;
     try {
       await client.changeName(value);
@@ -671,11 +677,12 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                     IconButton(
                         onPressed: widget.onBackToLobby,
                         icon: const Icon(Icons.close, color: screwGold)),
-                    Text('ROOM ${r['code']}',
+                    Text(l.roomBadge('${r['code']}'),
                         style: const TextStyle(
                             color: screwGold, letterSpacing: 2)),
                     const Spacer(),
-                    Text('R${r['round']}/${r['rounds']}',
+                    Text(l.roundBadge((r['round'] as int?) ?? 0,
+                            (r['rounds'] as int?) ?? 0),
                         style: const TextStyle(color: screwMuted)),
                     const SizedBox(width: 10),
                     IconButton(
@@ -688,7 +695,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                                     ? Icons.volume_off
                                     : Icons.volume_up,
                                 color: screwGold))),
-                    Text('${seconds}s',
+                    Text(l.secondsBadge(seconds),
                         style: TextStyle(
                             color: seconds < 10
                                 ? Colors.redAccent
@@ -1099,7 +1106,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
           for (var i = 0; i < ((person['cardCount'] as int?) ?? 4); i++)
             Semantics(
               button: true,
-              label: 'Player card ${i + 1}',
+              label: AppLocalizations.of(context)!.playerCardSemantics(i + 1),
               child: GestureDetector(
                 onTap: () => _tapOpponent(seat, i),
                 child: Padding(
@@ -1369,10 +1376,13 @@ class _IdentityChip extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(identity['displayName']?.toString() ?? 'Guest',
+          Text(
+              identity['displayName']?.toString() ??
+                  AppLocalizations.of(context)!.guestName,
               style: const TextStyle(
                   color: screwIvory, fontWeight: FontWeight.w600)),
-          Text('Friend code ${identity['friendCode']}',
+          Text(AppLocalizations.of(context)!.friendCodeLabel(
+              '${identity['friendCode']}'),
               style: const TextStyle(color: screwMuted, fontSize: 10))
         ])),
         IconButton(

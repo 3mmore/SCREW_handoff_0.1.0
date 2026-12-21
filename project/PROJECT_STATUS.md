@@ -34,7 +34,8 @@ actually verified here:
   tree-sitter Dart grammar (syntax only, no type checking).
 - Every relative/`package:screw/` import resolves; all 147 l10n keys are
   present and identical across `app_en.arb`, `app_ar.arb` and the three
-  generated `app_localizations*.dart` files; every `l.<key>` used in code exists.
+  generated `app_localizations*.dart` files (member sets and parameterized
+  signatures verified programmatically); every `l.<key>` used in code exists.
 - Uncertain framework/package APIs used by new code
   (`PositionedDirectional`, `AlignmentDirectional.centerStart/centerEnd`,
   `TestFlutterView.reset`, `SharedPreferences.setMockInitialValues`) were
@@ -87,6 +88,17 @@ auditing the handoff code against `KNOWN_ISSUES.md`/`NEXT_AGENT_HANDOFF.md`:
   "counts against the caller", "+10") was corrected in EN/AR to match the
   engine: tied-lowest hands score 0, caller doubled only when another
   player is strictly lower.
+- **Localization completion (follow-up)**: the online hub/lobby (invite
+  dialog, tabs, room list/lobby, friends, profile, error toasts, header
+  badges, semantics labels) is now fully localized EN/AR — 39 new keys
+  (186 total), replacing hardcoded English. `deckCount`/`roundTurn` are
+  parameterized (`Deck ({count})`, `Round {round} • Turn {turn}`) so
+  numbers/mock values no longer live inside translations; the Step-2
+  design-preview table passes its Stitch mock values explicitly. The
+  local BASRA button uses a localized label, and the Arabic
+  `onlineNotAvailable` grammar was polished. The online *in-game* prompts
+  still use inline `_isArabic` ternaries (functional EN/AR); migrating
+  them to ARB keys is remaining cleanup, noted in `KNOWN_ISSUES.md`.
 - **Tests added**: engine Basra-while-drawn rejection and empty-hand
   LOOK & SWAP skip; audio persistence/clamping; online hand-width fit,
   reconnect backoff values, and 320×640 EN/AR local-table widget tests;

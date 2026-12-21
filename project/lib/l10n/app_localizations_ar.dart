@@ -66,13 +66,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guestName => 'ضيف';
 
   @override
-  String get roundTurn => 'الجولة ٢ • الدور ٤';
+  String roundTurn(int round, int turn) => 'الجولة $round • الدور $turn';
 
   @override
   String get powerGuide => 'دليل القوى';
 
   @override
-  String get deckCount => 'السحب (٢٨)';
+  String deckCount(int count) => 'السحب ($count)';
 
   @override
   String get discard => 'الرمي';
@@ -432,7 +432,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onlineNotAvailable =>
-      'الغرف عبر الإنترنت غير متصلة بخادم بعد. يمكنك اللعب محلياً ضد الروبوتات أو بتمرير الجهاز.';
+      'الغرف عبر الإنترنت غير متصلة بخادمٍ بعد. يمكنك اللعب محليًا ضد الروبوتات أو اختيار تمرير الجهاز.';
   @override
   String get muteEffects => 'كتم المؤثرات';
 
@@ -456,5 +456,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get powerHintBasra => 'بصرة · اختار كارتًا من يدك لإزالته';
+
+  @override
+  String get basraPower => 'بصرة';
+
+  @override
+  String get roomInvitation => 'دعوة إلى غرفة';
+
+  @override
+  String joinRoomPrompt(String code) => 'الانضمام إلى الغرفة ${code}؟';
+
+  @override
+  String get later => 'لاحقاً';
+
+  @override
+  String get newFriendRequest => 'وصل طلب صداقة جديد';
+
+  @override
+  String get friendListUpdated => 'تم تحديث قائمة الأصدقاء';
+
+  @override
+  String get noMatchingPlayer => 'لا يوجد اسم مستخدم أو رمز صديق مطابق.';
+
+  @override
+  String get notYourTurnMsg => 'ليس دورك الآن.';
+
+  @override
+  String get roomNotFoundMsg => 'لم يتم العثور على رمز الغرفة.';
+
+  @override
+  String get roomFullOrStartedMsg => 'هذه الغرفة ممتلئة أو بدأت بالفعل.';
+
+  @override
+  String get playersNotReadyMsg => 'يجب أن يكون كل لاعب جالس جاهزاً.';
+
+  @override
+  String get hostOnlyMsg => 'المضيف فقط يمكنه فعل ذلك.';
+
+  @override
+  String get chooseValidDistinctMsg => 'اختر بطاقتين صالحتين ومختلفتين.';
+
+  @override
+  String get cannotConnectNotice => 'تعذّر الاتصال بخادم SCREW. عيّن SCREW_SERVER_URL على عنوان HTTPS/WSS الخاص به.';
+
+  @override
+  String get connectingToGameServer => 'جارٍ الاتصال بخادم اللعبة…';
+
+  @override
+  String get tabRooms => 'الغرف';
+
+  @override
+  String get tabFriends => 'الأصدقاء';
+
+  @override
+  String get onlinePlayNotice => 'يستخدم اللعب عبر الإنترنت الخادم المُعدّ. شارك رمز الغرفة المكوّن من ستة أحرف مع أصدقائك.';
+
+  @override
+  String get roomCodeLabel => 'رمز الغرفة';
+
+  @override
+  String get connectingToServer => 'جارٍ الاتصال بخادم SCREW المُعدّ…';
+
+  @override
+  String seatsCount(int count, int capacity) => '${count}/${capacity} مقاعد';
+
+  @override
+  String get startMatch => 'بدء المباراة';
+
+  @override
+  String invitePlayer(String name) => 'دعوة ${name}';
+
+  @override
+  String get leaveRoom => 'مغادرة الغرفة';
+
+  @override
+  String get searchPlayersHint => 'ابحث باسم المستخدم أو رمز الصديق';
+
+  @override
+  String get searchPlayers => 'البحث عن اللاعبين';
+
+  @override
+  String get addFriend => 'إضافة';
+
+  @override
+  String get friendRequestSent => 'تم إرسال طلب الصداقة.';
+
+  @override
+  String get playerOnline => 'متصل';
+
+  @override
+  String get playerOffline => 'غير متصل';
+
+  @override
+  String get friendRequestsTitle => 'طلبات الصداقة';
+
+  @override
+  String get guestIdentityNotice => 'تُحفظ هوية الضيف ورمز الصديق لدى الخادم المُعدّ. حافظ على سرية رمز الصديق ولا تشاركه إلا مع من تريد إضافتهم.';
+
+  @override
+  String get displayNameLabel => 'اسم العرض';
+
+  @override
+  String get saveLabel => 'حفظ';
+
+  @override
+  String roomBadge(String code) => 'غرفة ${code}';
+
+  @override
+  String roundBadge(int round, int rounds) => 'جولة ${round}/${rounds}';
+
+  @override
+  String secondsBadge(int seconds) => '${seconds}ث';
+
+  @override
+  String playerCardSemantics(int index) => 'بطاقة اللاعب ${index}';
+
+  @override
+  String friendCodeLabel(String code) => 'رمز الصديق ${code}';
 
 }

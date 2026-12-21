@@ -425,7 +425,7 @@ class _TableScreen extends StatelessWidget {
                             icon: const Icon(Icons.auto_awesome,
                                 color: screwGold)),
                         const Spacer(),
-                        Text(l.roundTurn,
+                        Text(l.roundTurn(2, 4),
                             style: const TextStyle(
                                 color: screwIvory, fontSize: 12)),
                         IconButton(
@@ -473,7 +473,7 @@ class _TableScreen extends StatelessWidget {
                                                 const _CardBack(
                                                     width: 68, height: 96),
                                                 const SizedBox(height: 5),
-                                                Text(l.deckCount,
+                                                Text(l.deckCount(28),
                                                     style: const TextStyle(
                                                         color: screwMuted,
                                                         fontSize: 10))

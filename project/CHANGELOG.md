@@ -9,6 +9,7 @@
 - Audio: mute/volume persist across restarts (SharedPreferences, clamped), restore in `main`, icons/dialogs listen to changes; Settings "Sound Effects" toggle drives the real service; sound dialogs localized EN/AR.
 - Mobile/RTL: hands can no longer overflow narrow screens (local `FittedBox`, online fitted card widths, `Wrap` in results/opponent seats), directional table layout/padding for Arabic mirroring, button-label ellipsizing, localized KAAB mode labels and power hints, corrected stale scoring rules text in EN/AR.
 - Tests: engine Basra-while-drawn + empty-hand LOOK & SWAP; audio persistence; online hand-width, reconnect backoff, 320×640 EN/AR table layout; backend KAAB `ownTwo`, خُد dual-client counts, observer-socket private-reveal absence, and interrupted power-phase restart recovery scenarios. Expected Flutter suite: 50 tests.
+- Localization: online hub/lobby fully localized EN/AR (invite dialog, tabs, room lobby, friends, profile, error toasts, badges, semantics labels; 186 keys total); `deckCount`/`roundTurn` parameterized so numbers no longer live in translations; BASRA button localized; Arabic `onlineNotAvailable` polished.
 - Repo: extracted `SCREW_handoff_0.1.0.zip` into `project/` on the Arena branch and added a ready-to-activate root CI workflow at `docs/github-actions-root-ci.yml` (push blocked by GitHub App `workflows` permission; see `PROJECT_STATUS.md`).
 
 ## 0.1.0+1 — working-tree handoff

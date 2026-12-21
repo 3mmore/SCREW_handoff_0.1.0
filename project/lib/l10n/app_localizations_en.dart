@@ -66,13 +66,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestName => 'Guest Player';
 
   @override
-  String get roundTurn => 'Round 2 • Turn 4';
+  String roundTurn(int round, int turn) => 'Round $round • Turn $turn';
 
   @override
   String get powerGuide => 'Power Guide';
 
   @override
-  String get deckCount => 'Deck (28)';
+  String deckCount(int count) => 'Deck ($count)';
 
   @override
   String get discard => 'Discard';
@@ -457,5 +457,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get powerHintBasra => 'Basra · choose one card to remove from your hand';
+
+  @override
+  String get basraPower => 'BASRA';
+
+  @override
+  String get roomInvitation => 'Room invitation';
+
+  @override
+  String joinRoomPrompt(String code) => 'Join room ${code}?';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get newFriendRequest => 'New friend request received';
+
+  @override
+  String get friendListUpdated => 'Friend list updated';
+
+  @override
+  String get noMatchingPlayer => 'No matching username or friend code.';
+
+  @override
+  String get notYourTurnMsg => 'It is not your turn.';
+
+  @override
+  String get roomNotFoundMsg => 'Room code not found.';
+
+  @override
+  String get roomFullOrStartedMsg => 'This room is full or already started.';
+
+  @override
+  String get playersNotReadyMsg => 'Every seated player must be ready.';
+
+  @override
+  String get hostOnlyMsg => 'Only the host can do that.';
+
+  @override
+  String get chooseValidDistinctMsg => 'Choose valid, distinct cards.';
+
+  @override
+  String get cannotConnectNotice => 'Cannot connect to the SCREW server. Set SCREW_SERVER_URL to its HTTPS/WSS address.';
+
+  @override
+  String get connectingToGameServer => 'Connecting to game server…';
+
+  @override
+  String get tabRooms => 'Rooms';
+
+  @override
+  String get tabFriends => 'Friends';
+
+  @override
+  String get onlinePlayNotice => 'Online play uses the configured server. Share the six-character room code with friends.';
+
+  @override
+  String get roomCodeLabel => 'Room code';
+
+  @override
+  String get connectingToServer => 'Connecting to the configured SCREW server…';
+
+  @override
+  String seatsCount(int count, int capacity) => '${count}/${capacity} seats';
+
+  @override
+  String get startMatch => 'Start match';
+
+  @override
+  String invitePlayer(String name) => 'Invite ${name}';
+
+  @override
+  String get leaveRoom => 'Leave room';
+
+  @override
+  String get searchPlayersHint => 'Search @username or friend code';
+
+  @override
+  String get searchPlayers => 'Search players';
+
+  @override
+  String get addFriend => 'Add';
+
+  @override
+  String get friendRequestSent => 'Friend request sent.';
+
+  @override
+  String get playerOnline => 'Online';
+
+  @override
+  String get playerOffline => 'Offline';
+
+  @override
+  String get friendRequestsTitle => 'Friend requests';
+
+  @override
+  String get guestIdentityNotice => 'Guest identity and friend code are stored by the configured server. Keep your friend code private to people you want to add.';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get saveLabel => 'Save';
+
+  @override
+  String roomBadge(String code) => 'ROOM ${code}';
+
+  @override
+  String roundBadge(int round, int rounds) => 'R${round}/${rounds}';
+
+  @override
+  String secondsBadge(int seconds) => '${seconds}s';
+
+  @override
+  String playerCardSemantics(int index) => 'Player card ${index}';
+
+  @override
+  String friendCodeLabel(String code) => 'Friend code ${code}';
 
 }
