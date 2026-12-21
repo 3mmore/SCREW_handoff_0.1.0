@@ -632,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @scoringBody.
   ///
   /// In en, this message translates to:
-  /// **'At reveal, the strictly lowest hand scores zero. If the Screw caller is not strictly lowest (a tie counts against the caller), add 10 to the caller’s hand total. The match winner is the player with the lowest cumulative score.'**
+  /// **'At reveal, each player tied for the lowest hand total scores zero and every other player scores their hand total. If some other player is strictly lower than the Screw caller, the caller's total is doubled; a tie for lowest does not apply this penalty. The match winner has the lowest cumulative score.'**
   String get scoringBody;
 
   /// No description provided for @playersLabel.
@@ -928,6 +928,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online rooms are not connected to a backend yet. Play locally against bots or choose Pass & Play.'**
   String get onlineNotAvailable;
+
+  /// No description provided for @muteEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute effects'**
+  String get muteEffects;
+
+  /// No description provided for @kaabModeEveryPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'MODE A · EVERY PLAYER'**
+  String get kaabModeEveryPlayer;
+
+  /// No description provided for @kaabModeOwnTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'MODE B · YOUR TWO'**
+  String get kaabModeOwnTwo;
+
+  /// No description provided for @powerHintTakeGive.
+  ///
+  /// In en, this message translates to:
+  /// **'TAKE & GIVE · choose your card, then an opponent card'**
+  String get powerHintTakeGive;
+
+  /// No description provided for @powerHintKaabMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose exactly one KAAB DAYR mode'**
+  String get powerHintKaabMode;
+
+  /// No description provided for @powerHintKaabDayr.
+  ///
+  /// In en, this message translates to:
+  /// **'KAAB DAYR · inspect the selected cards'**
+  String get powerHintKaabDayr;
+
+  /// No description provided for @powerHintKhud.
+  ///
+  /// In en, this message translates to:
+  /// **'خُد · choose your card, then choose another player'**
+  String get powerHintKhud;
+
+  /// No description provided for @powerHintBasra.
+  ///
+  /// In en, this message translates to:
+  /// **'Basra · choose one card to remove from your hand'**
+  String get powerHintBasra;
 }
 
 class _AppLocalizationsDelegate

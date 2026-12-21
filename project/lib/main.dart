@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'audio/screw_audio.dart';
 import 'features/step2/screw_screens.dart';
 import 'features/game/game_screens.dart';
 import 'features/game/game_session_controller.dart';
@@ -12,6 +13,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(
       const [DeviceOrientation.portraitUp]);
+  // Restore persisted mute/volume before the first sound icon or cue is shown.
+  await ScrewAudio.instance.ensureLoaded();
   runApp(const ScrewApp());
 }
 

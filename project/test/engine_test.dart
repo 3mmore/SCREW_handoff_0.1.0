@@ -302,6 +302,24 @@ void main() {
       expect(miss.currentPlayer, 1);
       expect(miss.playerView(1).opponents.single.cardCount, 5);
     });
+    test('Basra is rejected while a drawn card is pending and preserves state',
+        () {
+      final game = GameEngine(seed: 812, playerIds: ['a', 'b']);
+      final actor = game.currentPlayer;
+      final drawn = game.drawFromPile();
+      final handBefore = game.hands[actor];
+      final discardBefore = game.discardPile;
+      expect(() => game.attemptBasra(0), throwsStateError);
+      // The rejected attempt must not finish the turn or lose the drawn card:
+      // the same player can still resolve the pending card normally.
+      expect(game.currentPlayer, actor);
+      expect(game.pendingCard, drawn);
+      expect(game.hands[actor], handBefore);
+      expect(game.discardPile, discardBefore);
+      game.swap(0);
+      expect(game.currentPlayer, isNot(actor));
+      expect(game.pendingCard, isNull);
+    });
     test('SCREW penalty doubles only when another player is strictly lower',
         () {
       GameEngine finalState(List<int> values) {
@@ -396,6 +414,25 @@ void main() {
       expect(() => game.skipPower(), throwsStateError);
       game.lookAndSwap(opponent, 0, 0);
       expect(game.pendingPower, isNull);
+    });
+    test('inspected LOOK & SWAP may be skipped only when the hand is empty',
+        () {
+      final base = GameEngine(seed: 174, playerIds: ['a', 'b']);
+      final state = Map<String, Object?>.from(base.toJson())
+        ..['pendingPower'] = Power.lookAndSwap.name;
+      final game = GameEngine.fromJson(Map<String, dynamic>.from(state));
+      final actor = game.currentPlayer;
+      final opponent = (actor + 1) % 2;
+      game.lookAndSwapPeek(opponent, 0);
+      // Empty the actor hand in the snapshot (Basra/خُد can do this in play):
+      // no legal exchange slot exists, so timeout/skip must resolve instead
+      // of throwing and stalling the turn forever.
+      final emptied = Map<String, Object?>.from(game.toJson());
+      (emptied['hands'] as List)[actor] = <String>[];
+      final restored = GameEngine.fromJson(Map<String, dynamic>.from(emptied));
+      restored.skipPower();
+      expect(restored.pendingPower, isNull);
+      expect(restored.currentPlayer, isNot(actor));
     });
 
     test('validates player counts', () {

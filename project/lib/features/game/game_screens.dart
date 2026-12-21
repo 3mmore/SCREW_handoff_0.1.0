@@ -225,11 +225,15 @@ class _Table extends StatelessWidget {
                         style:
                             const TextStyle(color: screwMuted, fontSize: 10)),
                     IconButton(
-                        tooltip: 'Sound settings',
+                        tooltip: l.soundEffects,
                         onPressed: () => _soundSettings(context),
-                        icon: Icon(ScrewAudio.instance.muted
-                            ? Icons.volume_off
-                            : Icons.volume_up, color: screwGold)),
+                        icon: ListenableBuilder(
+                            listenable: ScrewAudio.instance,
+                            builder: (context, _) => Icon(
+                                ScrewAudio.instance.muted
+                                    ? Icons.volume_off
+                                    : Icons.volume_up,
+                                color: screwGold))),
                     const SizedBox(width: 2),
                     IconButton(
                         tooltip: l.rulesTitle,
@@ -268,23 +272,23 @@ class _TableLayout extends StatelessWidget {
                     child: Center(
                         child: _OpponentSeat(session: session, player: top))),
               if (left != null)
-                Positioned(
-                    left: 0,
+                PositionedDirectional(
+                    start: 0,
                     top: box.maxHeight * .35,
                     child: _OpponentSeat(
                         session: session, player: left, side: true)),
               if (right != null)
-                Positioned(
-                    right: 0,
+                PositionedDirectional(
+                    end: 0,
                     top: box.maxHeight * .35,
                     child: _OpponentSeat(
                         session: session, player: right, side: true)),
               Positioned.fill(
                   child: Padding(
-                      padding: EdgeInsets.only(
+                      padding: EdgeInsetsDirectional.only(
                           top: top == null ? 0 : 92,
-                          left: left == null ? 5 : 64,
-                          right: right == null ? 5 : 64,
+                          start: left == null ? 5 : 64,
+                          end: right == null ? 5 : 64,
                           bottom: 8),
                       child: Center(child: _Piles(session: session)))),
             ]));
@@ -351,7 +355,10 @@ class _OpponentSeat extends StatelessWidget {
               const SizedBox(height: 3),
               side
                   ? Column(mainAxisSize: MainAxisSize.min, children: cards)
-                  : Row(mainAxisSize: MainAxisSize.min, children: cards),
+                  // Wrap (not Row) so a grown opponent hand wraps instead of
+                  // overflowing the table on narrow screens.
+                  : Wrap(
+                      alignment: WrapAlignment.center, children: cards),
             ])));
   }
 
@@ -519,12 +526,17 @@ class _PlayerHand extends StatelessWidget {
                 color: screwIvory, fontSize: 10, fontWeight: FontWeight.w600)),
         if (session.phase == SessionPhase.playing)
           Padding(
-              padding: const EdgeInsets.only(left: 5),
+              padding: const EdgeInsetsDirectional.only(start: 5),
               child: Text(l.yourTurn,
                   style: const TextStyle(color: screwGoldLight, fontSize: 8)))
       ]),
       const SizedBox(height: 4),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      // Hands can grow past four cards (Basra miss, خُد). FittedBox keeps the
+      // normal layout pixel-identical but scales the row down instead of
+      // overflowing on narrow phones with 5+ cards.
+      FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         for (var i = 0; i < hand.length; i++)
           Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -552,7 +564,7 @@ class _PlayerHand extends StatelessWidget {
                               height: 77),
                     )),
               )),
-      ]),
+          ])),
     ]);
   }
 
@@ -608,18 +620,14 @@ class _ActionBar extends StatelessWidget {
       return Row(children: [
         Expanded(
             child: _GoldButton(
-                label: Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'النمط أ · كل اللاعبين'
-                    : 'MODE A · EVERY PLAYER',
+                label: l.kaabModeEveryPlayer,
                 icon: Icons.groups_2_outlined,
                 enabled: true,
                 onPressed: () => session.selectKaabDayrMode(KaabDayrMode.everyPlayer))),
         const SizedBox(width: 8),
         Expanded(
             child: _GoldButton(
-                label: Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'النمط ب · ورقتان من يدك'
-                    : 'MODE B · YOUR TWO',
+                label: l.kaabModeOwnTwo,
                 icon: Icons.visibility_outlined,
                 enabled: true,
                 onPressed: () => session.selectKaabDayrMode(KaabDayrMode.ownTwo)))
@@ -738,7 +746,7 @@ class _TurnStrip extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (thinking)
             const Padding(
-                padding: EdgeInsets.only(right: 6),
+                padding: EdgeInsetsDirectional.only(end: 6),
                 child: SizedBox(
                     width: 11,
                     height: 11,
@@ -769,7 +777,7 @@ class _EventStrip extends StatelessWidget {
         child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final e in session.events.take(5))
             Padding(
-                padding: const EdgeInsets.only(right: 4),
+                padding: EdgeInsetsDirectional.only(end: 4),
                 child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -881,7 +889,7 @@ class _RoundResults extends StatelessWidget {
                                             if (winner)
                                               const Padding(
                                                   padding:
-                                                      EdgeInsets.only(right: 5),
+                                                      EdgeInsetsDirectional.only(end: 5),
                                                   child: Icon(
                                                       Icons.emoji_events,
                                                       color: screwGold,
@@ -908,9 +916,10 @@ class _RoundResults extends StatelessWidget {
                                                         FontWeight.w700))
                                           ]),
                                           const SizedBox(height: 7),
-                                          Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
+                                          // Wrap so revealed hands larger than
+                                          // four cards fit narrow screens.
+                                          Wrap(
+                                              alignment: WrapAlignment.center,
                                               children: [
                                                 for (final card in cards)
                                                   Padding(
@@ -1344,7 +1353,11 @@ class _GoldButton extends StatelessWidget {
           child: ElevatedButton.icon(
               onPressed: enabled ? onPressed : null,
               icon: Icon(icon, color: screwNavy),
+              // Long Arabic labels must ellipsize inside the button instead
+              // of overflowing its fixed height/width on narrow phones.
               label: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       color: screwNavy, fontWeight: FontWeight.w700)),
               style: ElevatedButton.styleFrom(
@@ -1391,7 +1404,7 @@ class _Status extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         if (busy)
           const Padding(
-              padding: EdgeInsets.only(right: 6),
+              padding: EdgeInsetsDirectional.only(end: 6),
               child: SizedBox(
                   width: 12,
                   height: 12,
@@ -1428,17 +1441,14 @@ String _event(AppLocalizations l, GameEventType t) => switch (t) {
 String _powerHint(AppLocalizations l, SessionPhase p) => switch (p) {
       SessionPhase.powerPeek => l.peek,
       SessionPhase.powerSpyTarget => l.spy,
-      SessionPhase.powerTakeAndGive =>
-        'TAKE & GIVE · choose your card, then an opponent card',
+      SessionPhase.powerTakeAndGive => l.powerHintTakeGive,
       SessionPhase.powerLookTarget ||
       SessionPhase.powerLookDecision =>
         l.lookSwap,
-      SessionPhase.powerKaabMode =>
-        'Choose exactly one KAAB DAYR mode',
-      SessionPhase.powerKaabDayr => 'KAAB DAYR · inspect the selected cards',
-      SessionPhase.powerKhud => 'خُد · choose your card, then choose another player',
-      SessionPhase.powerBasra =>
-        'Basra · choose one card to remove from your hand',
+      SessionPhase.powerKaabMode => l.powerHintKaabMode,
+      SessionPhase.powerKaabDayr => l.powerHintKaabDayr,
+      SessionPhase.powerKhud => l.powerHintKhud,
+      SessionPhase.powerBasra => l.powerHintBasra,
       _ => l.powerGuide
     };
 String _emblem(GameCard c) => switch (c.emblem) {
@@ -1467,31 +1477,44 @@ String _digits(BuildContext c, int value) {
 
 Future<void> _soundSettings(BuildContext context) => showDialog<void>(
     context: context,
-    builder: (context) => StatefulBuilder(builder: (context, setDialogState) {
+    builder: (context) {
+      final l = AppLocalizations.of(context)!;
       final audio = ScrewAudio.instance;
-      return AlertDialog(
-        backgroundColor: screwNavy,
-        title: const Text('Sound', style: TextStyle(color: screwGoldLight)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          SwitchListTile(
-            title: const Text('Mute effects', style: TextStyle(color: screwIvory)),
-            value: audio.muted,
-            onChanged: (value) => setDialogState(() => audio.muted = value),
-          ),
-          Row(children: [
-            const Icon(Icons.volume_down, color: screwMuted),
-            Expanded(child: Slider(
-              value: audio.volume,
-              min: 0,
-              max: 1,
-              onChanged: (value) => setDialogState(() => audio.volume = value),
-            )),
-            const Icon(Icons.volume_up, color: screwMuted),
-          ]),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
-      );
-    }));
+      // AnimatedBuilder (not local dialog state) so the table's sound icon,
+      // which listens to the same notifier, updates as soon as this closes.
+      return AnimatedBuilder(
+          animation: audio,
+          builder: (context, _) => AlertDialog(
+                backgroundColor: screwNavy,
+                title: Text(l.soundEffects,
+                    style: const TextStyle(color: screwGoldLight)),
+                content: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SwitchListTile(
+                    title: Text(l.muteEffects,
+                        style: const TextStyle(color: screwIvory)),
+                    value: audio.muted,
+                    onChanged: (value) => audio.muted = value,
+                  ),
+                  Row(children: [
+                    const Icon(Icons.volume_down, color: screwMuted),
+                    Expanded(
+                        child: Slider(
+                      value: audio.volume,
+                      min: 0,
+                      max: 1,
+                      onChanged: (value) => audio.volume = value,
+                    )),
+                    const Icon(Icons.volume_up, color: screwMuted),
+                  ]),
+                ]),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l.close,
+                          style: const TextStyle(color: screwGoldLight)))
+                ],
+              ));
+    });
 
 void _message(BuildContext c, Object e) => ScaffoldMessenger.of(c).showSnackBar(
     SnackBar(content: Text(e.toString()), backgroundColor: screwNavy));

@@ -66,6 +66,17 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
     if (mounted) setState(() => loading = false);
   }
 
+  /// Header refresh: re-run bootstrap while we have no identity yet (server
+  /// was unreachable on first launch), otherwise just refresh friends.
+  Future<void> _retryOrRefresh() async {
+    if (client.identity == null) {
+      if (mounted) setState(() => loading = true);
+      await _initialize();
+    } else {
+      await _refreshFriends();
+    }
+  }
+
   void _message(Map<String, dynamic> m) {
     if (!mounted) return;
     if (m['type'] == 'room.state') {
@@ -193,7 +204,7 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
                     fontFamily: 'PlayfairDisplay',
                     fontSize: 21))),
         IconButton(
-            onPressed: _refreshFriends,
+            onPressed: _retryOrRefresh,
             icon: const Icon(Icons.refresh, color: screwGold))
       ]),
       if (problem != null && client.identity == null)
@@ -479,6 +490,18 @@ class _OnlineHubScreenState extends State<OnlineHubScreen>
   }
 }
 
+/// Width for one card in the viewer's online hand.
+///
+/// Each card's footprint is its width plus 10px (2px container padding on
+/// each side + 3px gesture padding on each side). Shrinking cards to fit —
+/// instead of clamping to a 48px minimum — keeps 5+ card hands (Basra miss,
+/// خُد receiver) from overflowing narrow phones. Visible for tests.
+double onlineHandCardWidth(double availableWidth, int handCount) {
+  if (handCount <= 0) return 76;
+  final perCard = (availableWidth - handCount * 10) / handCount;
+  return perCard.clamp(20.0, 76.0).toDouble();
+}
+
 class _OnlineGameView extends StatefulWidget {
   const _OnlineGameView(
       {required this.client, required this.room, required this.onBackToLobby});
@@ -656,11 +679,15 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                         style: const TextStyle(color: screwMuted)),
                     const SizedBox(width: 10),
                     IconButton(
-                        tooltip: 'Sound settings',
+                        tooltip: l.soundEffects,
                         onPressed: () => _showOnlineSoundSettings(context),
-                        icon: Icon(ScrewAudio.instance.muted
-                            ? Icons.volume_off
-                            : Icons.volume_up, color: screwGold)),
+                        icon: ListenableBuilder(
+                            listenable: ScrewAudio.instance,
+                            builder: (context, _) => Icon(
+                                ScrewAudio.instance.muted
+                                    ? Icons.volume_off
+                                    : Icons.volume_up,
+                                color: screwGold))),
                     Text('${seconds}s',
                         style: TextStyle(
                             color: seconds < 10
@@ -687,7 +714,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                     Row(children: [
                       Expanded(
                         child: _bottomButton(
-                            _isArabic ? 'النمط أ · كل اللاعبين' : 'MODE A · EVERY PLAYER',
+                            l.kaabModeEveryPlayer,
                             !actionPending,
                             () {
                               selectedKaabMode = 'everyPlayer';
@@ -697,7 +724,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _bottomButton(
-                            _isArabic ? 'النمط ب · ورقتان من يدك' : 'MODE B · YOUR TWO',
+                            l.kaabModeOwnTwo,
                             !actionPending,
                             () {
                               selectedKaabMode = 'ownTwo';
@@ -731,7 +758,9 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                                   basraSelectMode = !basraSelectMode;
                                   basraSelectedSlot = null;
                                 }),
-                        child: Text(basraSelectMode ? 'Cancel' : 'Select card'),
+                        child: Text(basraSelectMode
+                            ? l.cancel
+                            : (_isArabic ? 'اختار كارت' : 'Select card')),
                       ),
                     ]),
                   if (status == 'drawn' && myTurn)
@@ -747,13 +776,13 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                       Row(children: [
                         if (r['canDiscardPending'] == true)
                           Expanded(
-                              child: _bottomButton('Discard drawn card',
+                              child: _bottomButton(l.discardDrawn,
                                   !actionPending, () => _send('discard'))),
                         if (r['canDiscardPending'] == true)
                           const SizedBox(width: 8),
                         Expanded(
                             child: _bottomButton(
-                                'Swap selected position',
+                                l.swap,
                                 handSelection != null && !actionPending,
                                 () => _send('swap', {'slot': handSelection!}))),
                       ]),
@@ -771,8 +800,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
     final count = players.length;
     return LayoutBuilder(builder: (context, bounds) {
       final handCount = (r['yourCardCount'] as int?) ?? 4;
-      final cardWidth =
-          ((bounds.maxWidth - 28) / handCount).clamp(48.0, 76.0).toDouble();
+      final cardWidth = onlineHandCardWidth(bounds.maxWidth, handCount);
       final cardHeight = cardWidth * 1.42;
       return Stack(clipBehavior: Clip.none, children: [
         for (var seat = 0; seat < count; seat++)
@@ -943,17 +971,19 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
     });
   }
 
-  Alignment _seatAlignment(int seat, int count) {
+  // Directional so the seating order mirrors in Arabic RTL instead of
+  // keeping physical left/right seats for every locale.
+  AlignmentGeometry _seatAlignment(int seat, int count) {
     final relative = (seat - mySeat + count) % count;
     if (count == 2) return Alignment.topCenter;
     if (count == 3)
       return relative == 1
-          ? const Alignment(1, -.75)
-          : const Alignment(-1, -.75);
+          ? const AlignmentDirectional(1, -.75)
+          : const AlignmentDirectional(-1, -.75);
     return switch (relative) {
-      1 => Alignment.centerLeft,
+      1 => AlignmentDirectional.centerStart,
       2 => Alignment.topCenter,
-      _ => Alignment.centerRight,
+      _ => AlignmentDirectional.centerEnd,
     };
   }
 
@@ -1535,27 +1565,37 @@ class _Notice extends StatelessWidget {
 
 Future<void> _showOnlineSoundSettings(BuildContext context) => showDialog<void>(
     context: context,
-    builder: (context) => StatefulBuilder(builder: (context, setState) {
+    builder: (context) {
+      final l = AppLocalizations.of(context)!;
       final audio = ScrewAudio.instance;
-      return AlertDialog(
-        backgroundColor: screwNavy,
-        title: const Text('Sound', style: TextStyle(color: screwGoldLight)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          SwitchListTile(
-            title: const Text('Mute effects', style: TextStyle(color: screwIvory)),
-            value: audio.muted,
-            onChanged: (value) => setState(() => audio.muted = value),
-          ),
-          Slider(
-            value: audio.volume,
-            min: 0,
-            max: 1,
-            onChanged: (value) => setState(() => audio.volume = value),
-          ),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
-      );
-    }));
+      return AnimatedBuilder(
+          animation: audio,
+          builder: (context, _) => AlertDialog(
+                backgroundColor: screwNavy,
+                title: Text(l.soundEffects,
+                    style: const TextStyle(color: screwGoldLight)),
+                content: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SwitchListTile(
+                    title: Text(l.muteEffects,
+                        style: const TextStyle(color: screwIvory)),
+                    value: audio.muted,
+                    onChanged: (value) => audio.muted = value,
+                  ),
+                  Slider(
+                    value: audio.volume,
+                    min: 0,
+                    max: 1,
+                    onChanged: (value) => audio.volume = value,
+                  ),
+                ]),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l.close,
+                          style: const TextStyle(color: screwGoldLight)))
+                ],
+              ));
+    });
 
 class _OnlineScaffold extends StatelessWidget {
   const _OnlineScaffold({required this.child});

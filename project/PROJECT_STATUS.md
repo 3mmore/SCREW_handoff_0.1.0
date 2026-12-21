@@ -1,30 +1,136 @@
 # Project status
 
-Status date: 2026-12-09. App version `0.1.0+1`. Repository HEAD observed before final edits: `bfee91b`; delivered source is a dirty working tree, not a commit.
+Status date: 2026-12-21. App version `0.1.0+1`.
 
-## Passed in this workspace
+## Repository layout (this GitHub repo)
 
-- `flutter pub get` — exit 0; also passed from the final clean ZIP extraction.
-- `flutter test --reporter expanded` — exit 0, **39 passed, 0 failed**; latest source-tree run after application changes. The extracted final ZIP also passed `flutter test --reporter compact` with 39 passed.
-- `dart analyze --format machine` — exit 0, **152 INFO diagnostics, 0 WARNING, 0 ERROR**. Existing style/deprecation/info findings remain; the analyzer command itself succeeds.
-- `dart run backend/test/server_integration_test.dart` — exit 0. The standalone Dart runner launches separate authenticated clients, prints three round-transition traces, and prints PASS only after assertions complete. The extracted final ZIP runner also exited 0.
-- `flutter build web --release --no-wasm-dry-run` — exit 0, `✓ Built build/web` (94.0 seconds on the final application source). WebAssembly output is not verified.
-- Final ZIP integrity and clean extraction checks — passed; `flutter pub get`, full Flutter suite and backend runner all passed from the extracted archive.
+- Repository root contains only the original upload `SCREW_handoff_0.1.0.zip`
+  (commit `711728b` on `main`).
+- The extracted Flutter project lives in **`project/`** on branch
+  `arena/2a68dc1f-screw-handoff-0-1-0`. Run all Flutter/Dart commands from
+  `project/` (that directory is the project root: `pubspec.yaml`, `lib/`,
+  `test/`, `backend/`).
+- `docs/github-actions-root-ci.yml` at the repo root is a ready-to-activate
+  GitHub Actions workflow (see "CI blocker" below).
 
-## Backend round-results root cause and fix
+## Verification state in the 2026-12-21 sandbox — READ THIS FIRST
 
-The test awaited a `room.state` with `round_results`/`match_results`. In final-turn handling, its simulated client only handled some pending powers; for LOOK & SWAP and خُد it did not submit the required legal action, and KAAB DAYR handling omitted the mode-selection command. The server correctly retained the unresolved power, so `_afterMove` did not complete the turn or broadcast round results. The test now drives these commands (including mode selection and mandatory LOOK & SWAP confirmation), asserts final result state, records before/after state/event traces, checks خُد sender/receiver counts, and avoids consuming a result twice when final actor and observer are the same socket.
+This execution sandbox has **no Flutter/Dart SDK and no Android SDK**, and
+its outbound proxy only allows `github.com`/`api.github.com`/`codeload`,
+npm and PyPI. Installing Flutter from `github.com/flutter/flutter` works,
+but the tool then downloads its Dart SDK/engine from
+`storage.googleapis.com`, which the proxy rejects (`curl: (35) ... SSL_ERROR_SYSCALL`).
+`pub.dev` is likewise unreachable. Therefore, in this sandbox:
 
-Latest runner trace: round 1 actor seat 0 has `power_peek`, pending `number-8-5`, then `round_results` (next turn seat 1); round 2 actor seat 0 has `drawn`, pending `number-2-1`, then `round_results`; round 3 actor seat 1 has `drawn`, pending `number-5-3`, then `match_results`.
+- `flutter pub get` — **attempted, failed (exit 35)** at the Dart SDK download.
+- `flutter test` — **attempted, failed (exit 35)** for the same reason.
+- `dart run backend/test/server_integration_test.dart` — **attempted, failed (exit 35)**.
+- `flutter build apk` — **not possible** (no Android SDK, no Java).
 
-## Blocked or not run
+Do not cite this milestone as "tests passed" from the sandbox. What was
+actually verified here:
 
-- `flutter build apk --release` — exit 1 before compilation: no Android SDK (`ANDROID_HOME` unset).
-- Mobile device/browser visual QA and actual target-device sound playback — not run.
-- Native Stitch card-face port — not complete. Snapshot has inline SVG/HTML/CSS face examples and logo/back, but current Flutter faces are not verified pixel-identical.
-- Not verified: complete animations/audio for every local and online event; sound persistence; online private reveal's actual absence on the observer socket; server KAAB `ownTwo` mode end-to-end (the local engine covers both modes; online fixture exercises the `everyPlayer` mode).
-- The plain web release path previously timed out after reaching `dart2js`/`dart2wasm`; the successful diagnostic build disabled the Wasm dry run. Resource exhaustion was not established.
+- All 28 Dart files (26 at handoff + 2 new test files) parse cleanly with a
+  tree-sitter Dart grammar (syntax only, no type checking).
+- Every relative/`package:screw/` import resolves; all 147 l10n keys are
+  present and identical across `app_en.arb`, `app_ar.arb` and the three
+  generated `app_localizations*.dart` files; every `l.<key>` used in code exists.
+- Uncertain framework/package APIs used by new code
+  (`PositionedDirectional`, `AlignmentDirectional.centerStart/centerEnd`,
+  `TestFlutterView.reset`, `SharedPreferences.setMockInitialValues`) were
+  checked against the current Flutter/package sources.
+- `git diff --check` passes.
 
-## Status boundary
+Executable verification still has to happen where the toolchain can reach
+the network: copy `docs/github-actions-root-ci.yml` to
+`.github/workflows/ci.yml` at the repo root (blocked here only by the
+connected GitHub App lacking the `workflows` permission — see
+`KNOWN_ISSUES.md`) or run the commands below on any machine with Flutter.
 
-This is a development handoff, not a production-ready/game-complete claim. Core rules and many interactions are implemented; verification applies only to the exact commands above.
+## Changes made in this milestone (source-level, pending executable run)
+
+Game rules were preserved. Changes are hardening/coverage fixes found by
+auditing the handoff code against `KNOWN_ISSUES.md`/`NEXT_AGENT_HANDOFF.md`:
+
+- **Engine**: `attemptBasra` now rejects while a drawn card is pending
+  (previously it finished the turn with the card still pending for the next
+  player). `_startRound` clears stale pending/KAAB/LOOK state.
+  Inspected LOOK & SWAP may be skipped only when the actor's hand is empty
+  (exchange impossible; timeout must not stall).
+- **Local session**: opponent slot validation now checks the opponent's hand
+  size (SPY / LOOK & SWAP / TAKE & GIVE), not the current player's. Power
+  timeouts skip instead of throwing when a forced resolution needs a card
+  from an empty hand or an impossible KAAB mode.
+- **Backend**: same empty-hand timeout guards server-side; `lookTarget` /
+  `activePower` cleared on round completion and match (re)start; persisted
+  event history capped at the latest 128 events so restart snapshots stay
+  bounded. Reconnect/restart recovery itself (drawn phase, persisted
+  knowledge/action-ids) was already implemented and is now covered deeper.
+- **Online client**: exponential reconnect backoff (1s→30s cap, pure
+  `reconnectDelay` helper), old socket closed on reconnect, guest token kept
+  across transient HTTP failures at launch, identity restored from the
+  WebSocket `authenticated` payload, hub refresh retries bootstrap when
+  identity is missing.
+- **Audio**: mute/volume now persist via SharedPreferences
+  (`screw_audio_muted_v1`/`screw_audio_volume_v1`, clamped 0..1), load at
+  startup (`main`), and settings icons/dialogs listen to the service
+  (`ChangeNotifier`) so they update immediately. Settings screen's
+  "Sound Effects" toggle now drives the real service instead of a preview
+  boolean. Sound dialogs and KAAB mode labels/power hints are localized
+  (EN/AR) instead of hardcoded English.
+- **Mobile/RTL**: local hand scales down via `FittedBox` instead of
+  overflowing with 5+ cards; online hand width shrinks to fit
+  (`onlineHandCardWidth`, replacing the 48px minimum clamp); round-result
+  and opponent-seat cards use `Wrap`; table seating and key paddings use
+  directional (`start`/`end`) layout so Arabic mirrors correctly; gold
+  button labels ellipsize. The stale `scoringBody` rules text (tie
+  "counts against the caller", "+10") was corrected in EN/AR to match the
+  engine: tied-lowest hands score 0, caller doubled only when another
+  player is strictly lower.
+- **Tests added**: engine Basra-while-drawn rejection and empty-hand
+  LOOK & SWAP skip; audio persistence/clamping; online hand-width fit,
+  reconnect backoff values, and 320×640 EN/AR local-table widget tests;
+  backend scenarios for KAAB `ownTwo` end-to-end (mode-first, opponent and
+  duplicate rejection, privacy on the other socket), خُد sender/receiver
+  counts verified on both independent clients, timed absence of private
+  reveals on observer sockets (LOOK & SWAP, PEEK, KAAB), and interrupted
+  power-phase backend-restart recovery with persisted action-id dedup.
+  Expected Flutter suite size if all pass: 50 tests (was 39).
+
+## Previously recorded verification (2026-12-09 handoff workspace)
+
+Preserved for history; these results belong to the earlier workspace that
+had Flutter 3.50.3 / Dart 3.14.3, not to the 2026-12-21 sandbox:
+
+- `flutter test --reporter expanded` — 39 passed (at that time).
+- `dart run backend/test/server_integration_test.dart` — exit 0, three-round
+  two-client match with traces.
+- `dart analyze --format machine` — 0 warnings/errors (infos only).
+- `flutter build web --release --no-wasm-dry-run` — passed.
+- Android build was blocked by missing SDK there too.
+
+## Backend round-results root cause and fix (earlier milestone, unchanged)
+
+The integration runner's simulated client originally did not submit the
+required legal actions for pending LOOK & SWAP / خُد / KAAB mode selection,
+so the authoritative server correctly retained the unresolved power. The
+runner now drives all pending powers, asserts result states, and checks
+خُد sender/receiver counts (now also on both clients — see above).
+
+## Still blocked / not verified
+
+- Executable test/build verification in this sandbox (toolchain downloads
+  blocked) — activate the root CI workflow or run locally; see top section.
+- Root `.github/workflows/ci.yml` could not be pushed: the Arena GitHub App
+  connection lacks the `workflows` permission
+  (`refusing to allow a GitHub App to create or update workflow ... without
+  workflows permission`). The file is ready at `docs/github-actions-root-ci.yml`;
+  grant the permission/reconnect GitHub, then copy it into place. It runs
+  pub get, analyze, `flutter test`, the standalone backend runner, and an
+  Android *debug* APK on GitHub-hosted runners (which have the Android SDK).
+- Native Stitch card-face port — not complete (no separate face exports;
+  current Flutter faces are not pixel-verified). No art was invented.
+- No real-device visual/audio QA (phone sizes, Arabic rendering, actual
+  `audioplayers` playback on device), no Wasm build verification, no
+  Windows launcher / tunnel verification. Widget tests at 320×640 now cover
+  layout overflow in EN/AR, but screenshots on a real device are still owed.

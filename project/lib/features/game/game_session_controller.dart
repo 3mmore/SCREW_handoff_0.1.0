@@ -326,7 +326,7 @@ class GameSessionController extends ChangeNotifier {
   void chooseSpyTarget(int opponent, int slot) {
     _ensurePhase(SessionPhase.powerSpyTarget);
     _checkOpponent(opponent);
-    _checkSlot(slot);
+    _checkPlayerSlot(opponent, slot);
     final actor = currentPlayer;
     final card = game.spy(opponent, slot);
     _botObservations[actor][opponent][slot] = card;
@@ -349,7 +349,7 @@ class GameSessionController extends ChangeNotifier {
   void selectBlindSwapTarget(int player, int slot) {
     _ensurePhase(SessionPhase.powerTakeAndGive);
     _checkPlayer(player);
-    _checkSlot(slot);
+    _checkPlayerSlot(player, slot);
     if (firstBlindTarget == null && player != currentPlayer) {
       throw StateError('Choose one of your own cards first');
     }
@@ -539,7 +539,7 @@ class GameSessionController extends ChangeNotifier {
   void chooseLookSwapTarget(int opponent, int slot) {
     _ensurePhase(SessionPhase.powerLookTarget);
     _checkOpponent(opponent);
-    _checkSlot(slot);
+    _checkPlayerSlot(opponent, slot);
     pendingLookOpponent = opponent;
     pendingLookOpponentSlot = slot;
     pendingLookCard = game.lookAndSwapPeek(opponent, slot);
@@ -1000,6 +1000,31 @@ class GameSessionController extends ChangeNotifier {
 
   void _resolvePowerTimeout() {
     final actor = currentPlayer;
+    // A forced resolution needs a card from the actor's hand. If Basra/خُد
+    // emptied it, skip the power instead of throwing inside the timer.
+    if (game.hands[actor].isEmpty &&
+        game.pendingPower != null &&
+        game.pendingPower != Power.peek &&
+        game.pendingPower != Power.spy) {
+      skipCurrentPower();
+      return;
+    }
+    if (game.pendingPower == Power.takeAndGive &&
+        game.hands[(actor + 1) % totalPlayers].isEmpty) {
+      skipCurrentPower();
+      return;
+    }
+    if (game.pendingPower == Power.kaabDayr) {
+      final effectiveMode = selectedKaabMode ??
+          (totalPlayers > 2 ? KaabDayrMode.everyPlayer : KaabDayrMode.ownTwo);
+      final impossible = effectiveMode == KaabDayrMode.ownTwo
+          ? game.hands[actor].length < 2
+          : game.hands.any((hand) => hand.isEmpty);
+      if (impossible) {
+        skipCurrentPower();
+        return;
+      }
+    }
     switch (game.pendingPower) {
       case Power.lookAndSwap:
         if (phase == SessionPhase.powerLookDecision &&
@@ -1131,6 +1156,14 @@ class GameSessionController extends ChangeNotifier {
 
   void _checkSlot(int slot) {
     final count = game.hands[currentPlayer].length;
+    if (slot < 0 || slot >= count) throw RangeError.range(slot, 0, count - 1);
+  }
+
+  /// Slot validation against a specific player's hand (opponents may hold a
+  /// different number of cards than the current player after Basra/خُد).
+  void _checkPlayerSlot(int player, int slot) {
+    _checkPlayer(player);
+    final count = game.hands[player].length;
     if (slot < 0 || slot >= count) throw RangeError.range(slot, 0, count - 1);
   }
 

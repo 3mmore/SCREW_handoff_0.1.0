@@ -4,6 +4,15 @@
 
 SCREW (سكرو) is a Flutter card memory game with local bot/pass-and-play play and a Dart authoritative multiplayer server. Confirmed rules in the project and user notes supersede older Stitch HTML instructions.
 
+## Repository layout on GitHub (2026-12-21)
+
+The GitHub repo root contains only `SCREW_handoff_0.1.0.zip` (commit `711728b`).
+The extracted source lives in **`project/`** on branch
+`arena/2a68dc1f-screw-handoff-0-1-0` — run every command below from `project/`.
+A ready root CI workflow sits at repo-root `docs/github-actions-root-ci.yml`;
+it could not be pushed into `.github/workflows/` because the connected GitHub
+App lacks `workflows` permission. Copy it there once permission is granted.
+
 ## Architecture
 
 - `lib/config/deck.dart`, `powers.dart`, `rules.dart`: configured card identities, power mapping, constants.
@@ -41,6 +50,8 @@ Set values described in `.env.example` / `backend/DEPLOYMENT.md` (bind, port, da
 
 ## Verification commands
 
+Run from `project/`:
+
 ```sh
 flutter pub get
 flutter test --reporter expanded
@@ -62,7 +73,7 @@ Do not run the backend test with `flutter test`: it is a standalone `dart run` e
 
 ## Implemented vs verified
 
-Implemented rules are represented in the engine, local UI/controller and server. Flutter tests and the standalone server integration runner passed during this session. This does not mean all production, privacy, or target-device checks are complete. The detailed backend runner prints per-round state trace and a final PASS only after its assertions complete.
+Implemented rules are represented in the engine, local UI/controller and server. Flutter tests and the standalone server integration runner passed in the 2026-12-09 handoff workspace; the 2026-12-21 changes on top of this handoff have **not yet been executed** (no Dart/Flutter SDK reachable in that sandbox — see `PROJECT_STATUS.md` 'Verification state'). This does not mean all production, privacy, or target-device checks are complete. The detailed backend runner prints per-round state trace and a final PASS only after its assertions complete.
 
 The Stitch sheet `design_reference/stitch_latest_0afff706/playing_card_system_sheet/code.html` contains inline face examples, CSS and SVG snippets that can be ported; standalone face exports are absent. Current Flutter faces are not verified pixel-identical. Existing visual animations include card flip/pile transitions; generated sound cues, mute and volume UI exist in local and online game views. Full transfer/deal/reveal/result animation and sound QA on target devices remain incomplete.
 
@@ -76,18 +87,17 @@ The Stitch sheet `design_reference/stitch_latest_0afff706/playing_card_system_sh
 
 ## Exact last verification
 
-See `PROJECT_STATUS.md`. Last recorded commands:
-- `dart run backend/test/server_integration_test.dart` — exit 0, printed round traces for all three rounds and PASS.
-- `flutter test --reporter expanded` — exit 0, 39 passed.
-- `dart analyze --format machine` — exit 0; info/hint diagnostics only.
-- `flutter build web --release --no-wasm-dry-run -v` — exit 0; Wasm dry-run previously stalled. Android build blocked by absent Android SDK.
+See `PROJECT_STATUS.md` for the full boundary. Summary:
+
+- 2026-12-09 workspace (Flutter 3.50.3 / Dart 3.14.3): `flutter test` 39 passed, backend standalone runner exit 0, `dart analyze` exit 0 (infos only), web JS release (`--no-wasm-dry-run`) passed, Android blocked (no SDK).
+- 2026-12-21 Arena sandbox: **no executable verification** — Flutter/Dart downloads are blocked by the sandbox proxy (`storage.googleapis.com`/`pub.dev` unreachable, exit 35) and the root CI workflow cannot be pushed (GitHub App lacks `workflows` permission). Verified there instead: all 28 Dart files parse (tree-sitter), imports/l10n keys/assets statically consistent (147/147 l10n keys), new framework APIs checked against Flutter sources, `git diff --check` clean. Treat the new/changed tests as *written but not yet run* until CI or a local SDK executes them.
 
 ## Next tasks (priority order)
 
-1. Review the final backend test diff. Consider adding an explicitly asserted privacy check for LOOK & SWAP from a second live socket and focused separate assertions for both KAAB modes and خُد receiver counts.
-2. Obtain approved Stitch card-face exports and integrate through native Flutter card widgets; do not recreate faces from scratch.
-3. Complete local and online movement animations/audio mapping for deal, draw, discard, transfers, reveals, round results. Add tests; validate audio volume/mute persistence and supported platform playback.
-4. Investigate the Wasm dry-run stall only if Wasm output is required; the supported `--no-wasm-dry-run` JS release build passed. Do not start another 900-second run without a diagnostic plan.
-5. Install/configure Android SDK and run Android build.
-6. Perform mobile-sized and Arena browser visual QA; verify RTL, card readability, reconnect, privacy and actual independent-client scenarios.
-7. Review dirty working tree and complete project docs before committing.
+1. **Activate executable verification.** Grant the GitHub connection `workflows` permission (or push with another credential), copy repo-root `docs/github-actions-root-ci.yml` to `.github/workflows/ci.yml`, and let CI run `flutter pub get`, analyze, `flutter test`, `dart run backend/test/server_integration_test.dart`, and the Android debug build from `project/`. Fix anything it surfaces — the 2026-12-21 changes are syntax-checked but not yet type-checked/run. Alternatively run the same commands on any machine with Flutter + network.
+2. **Device visual/audio QA.** 320×640 EN/AR widget tests now guard local-table overflow, but take real screenshots (small phone, Arabic RTL table, online table, results with 5+ card hands) and confirm card readability, mirrored seating, actual `audioplayers` playback, and mute/volume persistence on device. Check the online hand at 5–7 cards visually too.
+3. **Android release path.** Debug APK via CI first; release signing (`key.properties` is gitignored) and a release build still need owner configuration. Local sandbox had no Android SDK/Java — do not claim an APK was built from there.
+4. **Stitch card faces.** Obtain approved standalone face exports if original layers are required and port them through native Flutter card widgets; do not recreate artwork from scratch. Current faces are not pixel-verified.
+5. **Animation/audio completeness.** Deal/draw/discard/transfer/reveal/round-result cues are wired in local and online views and settings now persist; remaining work is coordinated spatial flight animation for every path plus on-device confirmation (see also `KNOWN_ISSUES.md`).
+6. **Repo hygiene decision.** Decide whether to flatten `project/` to the repo root on merge (the nested `project/.github/workflows/flutter-ci.yml` never runs in this layout; the root workflow in task 1 supersedes it).
+7. Investigate the Wasm dry-run stall only if Wasm output is required; the supported `--no-wasm-dry-run` JS release build passed previously. Do not start another 900-second run without a diagnostic plan.

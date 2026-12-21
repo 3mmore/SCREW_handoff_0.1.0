@@ -456,9 +456,12 @@ Future<void> main() async {
     await restarted.close();
     http.close(force: true);
     await _testServerTimeout(dir.path);
+    await _runKaabOwnTwoScenario(dir.path);
+    await _runKhudTransferScenario(dir.path);
+    await _runInterruptedPowerRecoveryScenario(dir.path);
     await verifyBasraSync(dir);
     stdout.writeln(
-        'PASS: two-client three-round match, all power types $exercisedPowers, username/friend workflows, privacy, duplicate/out-of-turn rejection, timeout, reconnect/restart recovery, exact scoring, plus three- and four-player rooms, initial peeks, Screw declaration, exactly one final turn per opponent, Basra hand-size synchronization across two independent clients and reconnect with duplicate rejection, and round scoring');
+        'PASS: two-client three-round match, all power types $exercisedPowers, username/friend workflows, privacy, duplicate/out-of-turn rejection, timeout, reconnect/restart recovery, exact scoring, plus three- and four-player rooms, initial peeks, Screw declaration, exactly one final turn per opponent, Basra hand-size synchronization across two independent clients, KAAB DAYR own-two mode, KHUD sender/receiver counts on both independent clients, interrupted power-phase restart recovery with persisted action-id deduplication and reconnect with duplicate rejection, and round scoring');
   } finally {
     await aliceSocket?.close();
     await bobSocket?.close();
@@ -547,6 +550,380 @@ Future<void> _runMultiPlayerFinalTurnScenario(
     for (final socket in sockets) {
       await socket.close();
     }
+  }
+}
+
+/// Starts a two-player match on [port] and drives both clients through the
+/// initial peek into `playing` with seat 0 to move. Guests are named
+/// `<prefix>A` / `<prefix>B` (unique per data file).
+Future<
+    ({
+      _SocketClient a,
+      _SocketClient b,
+      String code,
+      Map<String, dynamic> guestA,
+      Map<String, dynamic> guestB
+    })> _startTwoPlayerMatch(HttpClient http, int port, String prefix) async {
+  final guestA = await _createGuest(http, port, '${prefix}A');
+  final guestB = await _createGuest(http, port, '${prefix}B');
+  final a = await _SocketClient.connect(port, guestA['token'] as String);
+  final b = await _SocketClient.connect(port, guestB['token'] as String);
+  try {
+    a.send({'type': 'room.create', 'capacity': 2});
+    final created = await a.nextType('room.created');
+    final code = created['code'] as String;
+    b.send({'type': 'room.join', 'code': code});
+    await b.nextType('room.state');
+    a.send({'type': 'room.ready', 'code': code, 'ready': true});
+    b.send({'type': 'room.ready', 'code': code, 'ready': true});
+    await a.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        (m['players'] as List).every((p) => (p as Map)['ready'] == true));
+    a.send({'type': 'room.start', 'code': code, 'rounds': 3});
+    for (final c in [a, b]) {
+      await c.nextWhere(
+          (m) => m['type'] == 'room.state' && m['status'] == 'initial_peek');
+      c.send({
+        'type': 'game.peek',
+        'code': code,
+        'slots': [0, 1]
+      });
+      await c.nextType('private.peek');
+    }
+    await a.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 0);
+    return (a: a, b: b, code: code, guestA: guestA, guestB: guestB);
+  } catch (_) {
+    await a.close();
+    await b.close();
+    rethrow;
+  }
+}
+
+/// Seat 0 draws the deterministic first card, asserts it carries
+/// [expectedPower], discards it, and returns the resulting power-phase state.
+Future<Map<String, dynamic>> _drawAndDiscard(
+    _SocketClient actor, String code, String expectedPower,
+    {String? actionId}) async {
+  actor.send({'type': 'game.action', 'code': code, 'action': 'draw'});
+  final drawn = await actor.nextWhere((m) =>
+      m['type'] == 'room.state' &&
+      m['status'] == 'drawn' &&
+      m['yourSeat'] == 0 &&
+      m['pendingCard'] is Map &&
+      (m['pendingCard'] as Map).isNotEmpty);
+  _check((drawn['pendingCard'] as Map)['power'] == expectedPower,
+      'deterministic fixture draws a $expectedPower card first');
+  actor.send({
+    'type': 'game.action',
+    'code': code,
+    'action': 'discard',
+    if (actionId != null) 'actionId': actionId
+  });
+  return actor.nextWhere((m) =>
+      m['type'] == 'room.state' &&
+      m['status'].toString().startsWith('power_'));
+}
+
+bool _containsCardId(Object? value, String id) {
+  if (value is Map) {
+    if (value['id'] == id) return true;
+    return value.values.any((v) => _containsCardId(v, id));
+  }
+  if (value is List) return value.any((v) => _containsCardId(v, id));
+  return false;
+}
+
+/// KAAB DAYR `ownTwo` end-to-end on the wire: mode must be chosen first,
+/// opponent cards and duplicate inspections are rejected, both private
+/// reveals stay on the actor socket, and hand sizes do not change.
+Future<void> _runKaabOwnTwoScenario(String directory) async {
+  final server = ScrewServer(
+      dataFile: '$directory/kaab-own-two.json',
+      turnSeconds: 30,
+      random: Random(41),
+      fixedMatchSeed: _seedForFirstDrawPower(Power.kaabDayr));
+  final http = HttpClient();
+  _SocketClient? a;
+  _SocketClient? b;
+  try {
+    await server.start(address: '127.0.0.1', port: 0);
+    final start = await _startTwoPlayerMatch(http, server.boundPort, 'Kaab');
+    a = start.a;
+    b = start.b;
+    final code = start.code;
+    final powerState = await _drawAndDiscard(a, code, 'kaabDayr');
+    _check(powerState['status'] == 'power_kaab_mode',
+        'KAAB DAYR waits for an explicit mode choice');
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'kaab_peek',
+      'target': 0,
+      'slot': 0
+    });
+    final earlyError = await a.nextType('error');
+    _check(earlyError['error'] == 'invalid_kaab_mode',
+        'KAAB peek before mode selection is rejected');
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'kaab_mode',
+      'mode': 'ownTwo'
+    });
+    await a.nextWhere((m) =>
+        m['type'] == 'room.state' && m['status'] == 'power_kaab_dayr');
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'kaab_peek',
+      'target': 1,
+      'slot': 0
+    });
+    final opponentError = await a.nextType('error');
+    _check(opponentError['error'] == 'invalid_target',
+        'KAAB ownTwo rejects opponent cards');
+    final bMark = b.received.length;
+    Future<String> peekOwn(int slot) async {
+      a!.send({
+        'type': 'game.action',
+        'code': code,
+        'action': 'kaab_peek',
+        'target': 0,
+        'slot': slot
+      });
+      final reveal = await a!.nextType('private.power_reveal');
+      return (reveal['card'] as Map)['id'] as String;
+    }
+
+    final cardA = await peekOwn(0);
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'kaab_peek',
+      'target': 0,
+      'slot': 0
+    });
+    final duplicateError = await a.nextType('error');
+    _check(duplicateError['error'] == 'card_already_inspected',
+        'KAAB ownTwo rejects inspecting the same card twice');
+    final cardB = await peekOwn(1);
+    _check(cardA != cardB, 'KAAB ownTwo reveals two distinct own cards');
+    final aAfter = await a.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 1);
+    final known = (aAfter['yourKnownCards'] as List).cast<Map>();
+    _check(known[0]['id'] == cardA && known[1]['id'] == cardB,
+        'KAAB ownTwo knowledge holds both inspected cards at their slots');
+    _check(aAfter['yourCardCount'] == 4,
+        'KAAB ownTwo does not change hand sizes');
+    final bAfter = await b.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 1);
+    _check(
+        !_containsCardId(bAfter, cardA) && !_containsCardId(bAfter, cardB),
+        'KAAB ownTwo reveals nothing to the other client');
+    _check(
+        b.received
+            .skip(bMark)
+            .where((m) => m['type'] == 'private.power_reveal')
+            .isEmpty,
+        'KAAB ownTwo private reveals are never sent to the other socket');
+  } finally {
+    await a?.close();
+    await b?.close();
+    http.close(force: true);
+    await server.close();
+  }
+}
+
+/// خُد end-to-end: sender loses exactly one card, receiver gains exactly one
+/// unknown card, and both independent clients observe the new counts.
+Future<void> _runKhudTransferScenario(String directory) async {
+  final server = ScrewServer(
+      dataFile: '$directory/khud-transfer.json',
+      turnSeconds: 30,
+      random: Random(42),
+      fixedMatchSeed: _seedForFirstDrawPower(Power.khud));
+  final http = HttpClient();
+  _SocketClient? a;
+  _SocketClient? b;
+  try {
+    await server.start(address: '127.0.0.1', port: 0);
+    final start = await _startTwoPlayerMatch(http, server.boundPort, 'Khud');
+    a = start.a;
+    b = start.b;
+    final code = start.code;
+    final powerState = await _drawAndDiscard(a, code, 'khud');
+    _check(powerState['status'] == 'power_khud', 'خُد waits for a transfer');
+    final beforeA = (powerState['yourKnownCards'] as List).length;
+    final beforeB =
+        ((powerState['opponents'] as List).single as Map)['cardCount'] as int;
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'khud_transfer',
+      'slot': 0,
+      'target': 1
+    });
+    final aAfter = await a.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 1);
+    _check(
+        aAfter['yourCardCount'] == beforeA - 1 &&
+            (aAfter['yourKnownCards'] as List).length == beforeA - 1,
+        'خُد sender hand shrinks by one on its own client');
+    _check(
+        ((aAfter['opponents'] as List).single as Map)['cardCount'] ==
+            beforeB + 1,
+        'خُد sender sees the receiver hand grow by one');
+    final transfer = (aAfter['events'] as List)
+        .cast<Map>()
+        .firstWhere((event) => event['action'] == 'khud_transfer');
+    _check(
+        transfer['senderHandCount'] == beforeA - 1 &&
+            transfer['targetHandCount'] == beforeB + 1,
+        'خُد event hand counts match both clients');
+    final bAfter = await b.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 1);
+    _check(
+        bAfter['yourCardCount'] == beforeB + 1 &&
+            (bAfter['yourKnownCards'] as List).length == beforeB + 1,
+        'خُد receiver hand grows by one on its own client');
+    _check((bAfter['yourKnownCards'] as List).last == null,
+        'خُد received card is unknown to the receiver');
+    _check(
+        ((bAfter['opponents'] as List).single as Map)['cardCount'] ==
+            beforeA - 1,
+        'خُد receiver sees the sender hand shrink by one');
+    _check(
+        (aAfter['yourCardCount'] as int) + (bAfter['yourCardCount'] as int) ==
+            beforeA + beforeB,
+        'خُد conserves the total number of hand cards');
+  } finally {
+    await a?.close();
+    await b?.close();
+    http.close(force: true);
+    await server.close();
+  }
+}
+
+/// Interrupted-match recovery beyond the drawn phase: stop the server in the
+/// middle of a PEEK power, restart it from the same data file, verify the
+/// phase and the owner's private knowledge survive, the observer still
+/// cannot see the peeked card, replaying the pre-restart actionId is
+/// deduplicated, and the recovered power phase can be played to completion.
+Future<void> _runInterruptedPowerRecoveryScenario(String directory) async {
+  final dataFile = '$directory/interrupted-power.json';
+  final server = ScrewServer(
+      dataFile: dataFile,
+      turnSeconds: 30,
+      random: Random(43),
+      fixedMatchSeed: _seedForFirstDrawPower(Power.peek));
+  final http = HttpClient();
+  _SocketClient? a;
+  _SocketClient? b;
+  _SocketClient? a2;
+  _SocketClient? b2;
+  ScrewServer? restarted;
+  try {
+    await server.start(address: '127.0.0.1', port: 0);
+    final start =
+        await _startTwoPlayerMatch(http, server.boundPort, 'Recover');
+    a = start.a;
+    b = start.b;
+    final code = start.code;
+    await _drawAndDiscard(a, code, 'peek',
+        actionId: 'interrupted-peek-discard');
+    final bMark = b.received.length;
+    a.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'peek',
+      'slot': 0
+    });
+    final reveal = await a.nextType('private.power_reveal');
+    final peekedId = (reveal['card'] as Map)['id'] as String;
+    final bState = await b.nextWhere((m) =>
+        m['type'] == 'room.state' && m['status'] == 'power_peek');
+    // Consume the post-peek broadcast too (higher revision), so the timed
+    // window below covers every message the observer socket received while
+    // the peek was processed.
+    final bStateAfterPeek = await b.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'power_peek' &&
+        (m['revision'] as int) > (bState['revision'] as int));
+    _check(
+        b.received
+            .skip(bMark)
+            .where((m) => m['type'] == 'private.power_reveal')
+            .isEmpty,
+        'PEEK reveal is never sent to the observer socket');
+    _check(!_containsCardId(bStateAfterPeek, peekedId),
+        'PEEK observer state contains no peeked card id');
+    // Interrupt the match mid-power and restart the backend from disk.
+    await a.close();
+    a = null;
+    await b.close();
+    b = null;
+    await server.close();
+    final restartedServer = ScrewServer(
+        dataFile: dataFile, turnSeconds: 30, random: Random(44));
+    restarted = restartedServer;
+    await restartedServer.start(address: '127.0.0.1', port: 0);
+    a2 = await _SocketClient.connect(
+        restartedServer.boundPort, start.guestA['token'] as String);
+    b2 = await _SocketClient.connect(
+        restartedServer.boundPort, start.guestB['token'] as String);
+    final recovered = await a2
+        .nextWhere((m) => m['type'] == 'room.state' && m['code'] == code);
+    _check(
+        recovered['status'] == 'power_peek' && recovered['yourSeat'] == 0,
+        'interrupted power phase survives backend restart');
+    _check(
+        ((recovered['yourKnownCards'] as List)[0] as Map)['id'] == peekedId,
+        'peeked knowledge survives backend restart for its owner');
+    final bRecovered = await b2
+        .nextWhere((m) => m['type'] == 'room.state' && m['code'] == code);
+    _check(!_containsCardId(bRecovered, peekedId),
+        'recovered observer state still hides the peeked card');
+    a2.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'discard',
+      'actionId': 'interrupted-peek-discard'
+    });
+    final duplicate = await a2.nextType('error');
+    _check(duplicate['error'] == 'duplicate_action',
+        'persisted action ids deduplicate after restart');
+    a2.send({
+      'type': 'game.action',
+      'code': code,
+      'action': 'peek',
+      'slot': 1
+    });
+    await a2.nextType('private.power_reveal');
+    final advanced = await b2.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] == 1);
+    _check(advanced['yourSeat'] == 1,
+        'recovered power phase completes and advances the turn');
+  } finally {
+    await a?.close();
+    await b?.close();
+    await a2?.close();
+    await b2?.close();
+    http.close(force: true);
+    await restarted?.close();
+    await server.close();
   }
 }
 
@@ -699,6 +1076,8 @@ Future<Map<String, dynamic>> _takeProtocolTurn(
           'slot': 0
         });
       case 'lookAndSwap':
+        final observer = seat == 0 ? bob : alice;
+        final observerMark = observer.received.length;
         actor.send({
           'type': 'game.action',
           'code': code,
@@ -709,13 +1088,24 @@ Future<Map<String, dynamic>> _takeProtocolTurn(
         final lookReveal = await actor.nextType('private.power_reveal');
         _check((lookReveal['card'] as Map).isNotEmpty,
             'LOOK & SWAP target is privately revealed to the actor');
-        final observer = seat == 0 ? bob : alice;
         final observerState = await observer.nextWhere((m) =>
             m['type'] == 'room.state' && m['status'] == 'power_look_decision');
         _check(observerState['pendingCard'] == null &&
             !observerState.containsKey('revealedCard') &&
             !observerState.containsKey('hands'),
             'LOOK & SWAP observer projection contains no revealed card or hands');
+        // Timed absence: the observer socket must never have been sent the
+        // private reveal message itself (not just a safe state projection),
+        // and the revealed card id must appear nowhere in its state.
+        _check(
+            observer.received
+                .skip(observerMark)
+                .where((m) => m['type'] == 'private.power_reveal')
+                .isEmpty,
+            'LOOK & SWAP private reveal is never sent to the observer socket');
+        final revealedId = (lookReveal['card'] as Map)['id'] as String;
+        _check(!_containsCardId(observerState, revealedId),
+            'LOOK & SWAP observer state contains no revealed card id');
         await actor.nextWhere((m) =>
             m['type'] == 'room.state' && m['status'] == 'power_look_decision');
         actor.send({
@@ -741,6 +1131,34 @@ Future<Map<String, dynamic>> _takeProtocolTurn(
         transfer['targetHandCount'] == beforeTarget + 1,
         'خُد exact sender/receiver hand counts: before=$beforeOwn/$beforeTarget '
         'after=${transfer['senderHandCount']}/${transfer['targetHandCount']}');
+    // The same counts must be visible independently on each player's own
+    // socket (not only in the server-computed event fields).
+    // nextState above is always Alice's view, so fetch Bob's independently.
+    // Require at least nextState's revision: Bob's socket may still hold
+    // stale queued broadcasts from earlier turns.
+    final bobKhudState = await bob.nextWhere((m) =>
+        m['type'] == 'room.state' &&
+        (m['revision'] as int) >= (nextState['revision'] as int) &&
+        m['status'] == 'playing' &&
+        m['currentSeat'] != seat);
+    final senderView = seat == 0 ? nextState : bobKhudState;
+    final receiverView = seat == 0 ? bobKhudState : nextState;
+    _check(
+        senderView['yourCardCount'] == beforeOwn - 1 &&
+            (senderView['yourKnownCards'] as List).length == beforeOwn - 1,
+        'خُد sender hand shrinks on its own client');
+    _check(
+        receiverView['yourCardCount'] == beforeTarget + 1 &&
+            (receiverView['yourKnownCards'] as List).length == beforeTarget + 1,
+        'خُد receiver hand grows on its own client');
+    _check(
+        ((receiverView['opponents'] as List).single as Map)['cardCount'] ==
+            beforeOwn - 1,
+        'خُد receiver sees the sender shrunk count');
+    _check(
+        ((senderView['opponents'] as List).single as Map)['cardCount'] ==
+            beforeTarget + 1,
+        'خُد sender sees the receiver grown count');
   }
   return nextState;
 }
@@ -789,6 +1207,10 @@ class _SocketClient {
   final WebSocket socket;
   late Map<String, dynamic> authenticated;
   final StreamIterator<dynamic> iterator;
+  /// Every message this socket actually received, in order. Lets scenarios
+  /// assert the *timed absence* of a private message on a socket, not just
+  /// the shape of the next broadcast state that happened to be consumed.
+  final List<Map<String, dynamic>> received = [];
   static Future<_SocketClient> connect(int port, String token) async {
     final socket = await WebSocket.connect('ws://127.0.0.1:$port/v1/ws')
         .timeout(const Duration(seconds: 5));
@@ -808,6 +1230,7 @@ class _SocketClient {
         throw StateError('socket closed waiting for message');
       final value =
           jsonDecode(iterator.current as String) as Map<String, dynamic>;
+      received.add(value);
       if (predicate(value)) return value;
     }
     throw StateError('message limit exceeded');

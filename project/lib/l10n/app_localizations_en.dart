@@ -283,7 +283,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoringBody =>
-      'At reveal, the strictly lowest hand scores zero. If the Screw caller is not strictly lowest (a tie counts against the caller), add 10 to the caller’s hand total. The match winner is the player with the lowest cumulative score.';
+      'At reveal, each player tied for the lowest hand total scores zero and every other player scores their hand total. If some other player is strictly lower than the Screw caller, the caller\'s total is doubled; a tie for lowest does not apply this penalty. The match winner has the lowest cumulative score.';
 
   @override
   String get playersLabel => 'Players';
@@ -434,4 +434,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onlineNotAvailable =>
       'Online rooms are not connected to a backend yet. Play locally against bots or choose Pass & Play.';
+  @override
+  String get muteEffects => 'Mute effects';
+
+  @override
+  String get kaabModeEveryPlayer => 'MODE A · EVERY PLAYER';
+
+  @override
+  String get kaabModeOwnTwo => 'MODE B · YOUR TWO';
+
+  @override
+  String get powerHintTakeGive => 'TAKE & GIVE · choose your card, then an opponent card';
+
+  @override
+  String get powerHintKaabMode => 'Choose exactly one KAAB DAYR mode';
+
+  @override
+  String get powerHintKaabDayr => 'KAAB DAYR · inspect the selected cards';
+
+  @override
+  String get powerHintKhud => 'خُد · choose your card, then choose another player';
+
+  @override
+  String get powerHintBasra => 'Basra · choose one card to remove from your hand';
+
 }

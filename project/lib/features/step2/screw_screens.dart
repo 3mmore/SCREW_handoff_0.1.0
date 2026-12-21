@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../audio/screw_audio.dart';
 import '../../l10n/app_localizations.dart';
 
 const screwFelt = Color(0xFF0B3D2E);
@@ -706,7 +707,9 @@ class _SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<_SettingsScreen> {
-  bool sound = true, music = true, haptics = true;
+  // Sound Effects drives the real ScrewAudio service (persisted mute),
+  // not a preview-only local boolean.
+  bool sound = !ScrewAudio.instance.muted, music = true, haptics = true;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -735,7 +738,10 @@ class _SettingsScreenState extends State<_SettingsScreen> {
                           icon: Icons.volume_up,
                           label: l.soundEffects,
                           value: sound,
-                          onChanged: (v) => setState(() => sound = v)),
+                          onChanged: (v) => setState(() {
+                                sound = v;
+                                ScrewAudio.instance.muted = !v;
+                              })),
                       _SettingToggle(
                           icon: Icons.music_note,
                           label: l.ambientMusic,

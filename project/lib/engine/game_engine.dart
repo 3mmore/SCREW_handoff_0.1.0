@@ -151,7 +151,10 @@ class GameEngine {
     currentPlayerIndex = _roundStarter;
     roundComplete = false;
     pendingCard = null;
+    pendingFromDraw = false;
     pendingPower = null;
+    pendingKaabDayrMode = null;
+    _lookTargetInspected = false;
     _kaabDayrSlots.clear();
     _turnsAfterScrew = 0;
     screwCaller = null;
@@ -207,7 +210,12 @@ class GameEngine {
 
   void resolvePower() {
     if (pendingPower == null) throw StateError('No power to resolve');
-    if (pendingPower == Power.lookAndSwap && _lookTargetInspected) {
+    // Mandatory exchange after inspection — unless the actor's hand was
+    // emptied (Basra/خُد), in which case no own slot exists to exchange with
+    // and skipping is the only possible resolution (e.g. on timeout).
+    if (pendingPower == Power.lookAndSwap &&
+        _lookTargetInspected &&
+        _hands[currentPlayerIndex].isNotEmpty) {
       throw StateError('LOOK & SWAP must complete its mandatory exchange');
     }
     pendingPower = null;
@@ -296,6 +304,11 @@ class GameEngine {
   /// a miss takes the visible table card and inserts it at hand index zero.
   bool attemptBasra(int ownSlot) {
     _requireTurn();
+    // Basra replaces the whole turn action. Allowing it while a drawn card is
+    // pending would finish the turn with that card still pending for the next
+    // player, corrupting every following turn (and any persisted snapshot).
+    if (pendingCard != null)
+      throw StateError('Resolve the drawn card before attempting Basra');
     _checkSlotFor(currentPlayerIndex, ownSlot);
     if (_discard.isEmpty) throw StateError('Basra requires a table card');
     final selected = _hands[currentPlayerIndex][ownSlot];

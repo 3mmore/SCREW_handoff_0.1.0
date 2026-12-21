@@ -19,6 +19,7 @@ class OnlineClient extends ChangeNotifier {
   SharedPreferences? _preferences;
   String? _token;
   String? _serverOverride;
+  int _retryAttempt = 0;
   Map<String, dynamic>? identity;
   Object? lastError;
   bool ready = false, connecting = false, disposed = false;
@@ -92,6 +93,12 @@ class OnlineClient extends ChangeNotifier {
         _token = null;
         identity = null;
         await _preferences!.remove(_tokenKey);
+      } on Object catch (e) {
+        // Transient network/server failure (app reopened while the backend
+        // is down or restarting): keep the stored guest token and fall
+        // through to connect(), whose retry loop recovers the session.
+        // Identity is restored from the WebSocket 'authenticated' payload.
+        lastError = e;
       }
     }
     if (_token == null) {
@@ -135,11 +142,26 @@ class OnlineClient extends ChangeNotifier {
     return decoded;
   }
 
+  /// Exponential reconnect backoff: 1s, 2s, 4s, 8s, 16s, then capped at 30s.
+  /// Pure and clamped so it can be unit-tested without timers or sockets.
+  static Duration reconnectDelay(int attempt) {
+    final shift = attempt.clamp(0, 5);
+    final seconds = (1 << shift).clamp(1, 30);
+    return Duration(seconds: seconds);
+  }
+
   Future<void> connect() async {
-    if (disposed || connecting || _token == null) return;
+    if (disposed || _token == null) return;
+    if (connecting) {
+      // A retry fired while another attempt is in flight must not be lost:
+      // schedule the next one instead of silently returning.
+      _scheduleReconnect();
+      return;
+    }
     connecting = true;
     try {
       await _subscription?.cancel();
+      unawaited(_channel?.sink.close());
       final channel = WebSocketChannel.connect(_wsUri());
       _channel = channel;
       await channel.ready.timeout(const Duration(seconds: 12));
@@ -150,6 +172,12 @@ class OnlineClient extends ChangeNotifier {
           if (message['type'] == 'authenticated') {
             ready = true;
             lastError = null;
+            _retryAttempt = 0;
+            final player = message['player'];
+            if (identity == null && player is Map<String, dynamic>) {
+              // Recovered after a restart without a successful HTTP /v1/me.
+              identity = player;
+            }
           }
           if (message['type'] == 'error') lastError = message['error'];
           _messages.add(message);
@@ -179,8 +207,9 @@ class OnlineClient extends ChangeNotifier {
 
   void _scheduleReconnect() {
     if (_retry?.isActive == true || disposed) return;
-    _retry = Timer(const Duration(seconds: 2), () {
-      unawaited(connect());
+    final delay = reconnectDelay(_retryAttempt++);
+    _retry = Timer(delay, () {
+      if (!disposed) unawaited(connect());
     });
   }
 

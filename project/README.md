@@ -2,6 +2,13 @@
 
 A Flutter card game project with one shared rules engine, local bot/pass-and-play sessions, and a Dart authoritative multiplayer backend. This ZIP is a development handoff, not a claim that every target build or visual behavior is verified.
 
+## Repository layout
+
+On GitHub, the repository root holds the original `SCREW_handoff_0.1.0.zip`;
+the extracted source tree is committed under `project/` (on the Arena
+branch). **Run every command below from `project/`** — it is the Flutter
+project root (`pubspec.yaml`, `lib/`, `test/`, `backend/`).
+
 ## Current status
 
 See [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md), and [`NEXT_AGENT_HANDOFF.md`](NEXT_AGENT_HANDOFF.md) for exact verification state and next work. The current tested commands in this workspace are:
@@ -13,7 +20,7 @@ dart analyze --format machine
 dart run backend/test/server_integration_test.dart
 ```
 
-At handoff: Flutter tests pass (39); the standalone backend integration runner exits zero with independent clients; analysis exits zero with info/hint lints; and the JavaScript Web release build passes with `--no-wasm-dry-run`. Android is blocked by the missing SDK. See status documents for detail.
+At the 2026-12-09 handoff: Flutter tests passed (39); the standalone backend integration runner exited zero with independent clients; analysis exited zero with info/hint lints; and the JavaScript Web release build passed with `--no-wasm-dry-run`. Android was blocked by the missing SDK. The 2026-12-21 hardening changes on top of that handoff have **not yet been executed** (the sandbox had no reachable Flutter/Dart toolchain) — activate `docs/github-actions-root-ci.yml` at the repo root or run the commands locally. See `PROJECT_STATUS.md` for the exact boundary.
 
 ## Architecture
 

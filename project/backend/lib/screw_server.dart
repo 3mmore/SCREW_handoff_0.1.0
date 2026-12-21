@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:screw/config/deck.dart';
 import 'package:screw/config/powers.dart';
 import 'package:screw/config/rules.dart';
-import 'package:screw/engine/game_engine.dart' show KaabDayrMode;
+import 'package:screw/engine/game_engine.dart' show GameEngine, KaabDayrMode;
 import 'package:screw/engine/match_engine.dart';
 
 /// Authoritative HTTP/WebSocket service. GameEngine/MatchEngine own rules and scores.
@@ -411,6 +411,8 @@ class ScrewServer {
         room.peeked.clear();
         room.kaabSeen.clear();
         room.kaabMode = null;
+        room.lookTarget = null;
+        room.activePower = null;
         room.events.clear();
         _broadcast(room);
       case 'game.peek':
@@ -460,6 +462,8 @@ class ScrewServer {
           room.peeked.clear();
           room.kaabSeen.clear();
           room.kaabMode = null;
+          room.lookTarget = null;
+          room.activePower = null;
           room.knowledge = {
             for (final seat in room.seats) seat: List<GameCard?>.filled(4, null)
           };
@@ -825,6 +829,8 @@ class ScrewServer {
       room.lastRaw = game.rawScores;
       room.lastAwards = game.scoreRound();
       match.recordRound();
+      room.lookTarget = null;
+      room.activePower = null;
       room.status = match.complete ? 'match_results' : 'round_results';
       _broadcast(room);
       unawaited(_save());
@@ -836,6 +842,19 @@ class ScrewServer {
     _broadcast(room);
     _startTimer(room);
     unawaited(_save());
+  }
+
+  /// Whether a forced KAAB DAYR timeout resolution cannot be completed
+  /// (own-two needs two own cards; every-player needs a card from everyone).
+  bool _kaabTimeoutImpossible(_Room room, GameEngine game, int actor) {
+    final mode = room.kaabMode ??
+        (room.seats.length > 2
+            ? KaabDayrMode.everyPlayer
+            : KaabDayrMode.ownTwo);
+    if (mode == KaabDayrMode.ownTwo) {
+      return game.hands[actor].length < 2;
+    }
+    return game.hands.any((hand) => hand.isEmpty);
   }
 
   void _startTimer(_Room room, {bool restore = false}) {
@@ -874,7 +893,23 @@ class ScrewServer {
         }
       } else if (room.status.startsWith('power_')) {
         final pendingPower = game.pendingPower;
-        if (pendingPower == Power.lookAndSwap && room.lookTarget != null) {
+        // Forced resolutions that need a card from an empty hand (actor's own
+        // hand emptied by Basra/خُد, a KAAB mode that cannot be completed, or
+        // an empty TAKE & GIVE target) must skip instead of throwing inside
+        // the timer callback and stalling the room.
+        if (pendingPower != null &&
+            game.hands[actor].isEmpty &&
+            pendingPower != Power.peek &&
+            pendingPower != Power.spy) {
+          game.skipPower();
+        } else if (pendingPower == Power.takeAndGive &&
+            game.hands[(actor + 1) % room.seats.length].isEmpty) {
+          game.skipPower();
+        } else if (pendingPower == Power.kaabDayr &&
+            _kaabTimeoutImpossible(room, game, actor)) {
+          game.skipPower();
+        } else if (pendingPower == Power.lookAndSwap &&
+            room.lookTarget != null) {
           final target = room.lookTarget!;
           final ownSlot = List<int>.generate(game.hands[actor].length, (i) => i)
               .reduce((a, b) => game.hands[actor][a].value >=
@@ -964,6 +999,11 @@ class ScrewServer {
 
   void _broadcast(_Room r) {
     r.revision++;
+    // Events are newest-first and clients only ever receive the latest 8.
+    // Bound the persisted history so a long match cannot grow the store file
+    // (and every restart snapshot) without limit; eventIds already assigned
+    // to kept events stay stable because ids are stamped before trimming.
+    if (r.events.length > 128) r.events.removeRange(128, r.events.length);
     for (final event in r.events) {
       event.putIfAbsent('eventId', () => '${r.code}:${++r.eventSequence}');
       event['revision'] = r.revision;

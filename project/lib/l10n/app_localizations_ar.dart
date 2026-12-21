@@ -283,7 +283,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scoringBody =>
-      'عند الكشف، يحصل صاحب أقل مجموع بشكل منفرد على صفر. إذا لم يكن مُعلن سكرو الأقل وحده (والتعادل يُحتسب ضده)، أضف ١٠ إلى مجموع المُعلن. يفوز بالمباراة صاحب أقل مجموع تراكمي.';
+      'عند الكشف، يحصل كل لاعب متعادل على أقل مجموع على صفر، ويحصل كل لاعب آخر على مجموع يده. إذا كان هناك لاعب آخر أقل بشكل منفرد من مُعلِن سكرو، يُضاعف مجموع المُعلِن، ولا ينطبق ذلك عند التعادل على الأقل. الفائز بالمباراة هو صاحب أقل مجموع تراكمي.';
 
   @override
   String get playersLabel => 'اللاعبون';
@@ -433,4 +433,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onlineNotAvailable =>
       'الغرف عبر الإنترنت غير متصلة بخادم بعد. يمكنك اللعب محلياً ضد الروبوتات أو بتمرير الجهاز.';
+  @override
+  String get muteEffects => 'كتم المؤثرات';
+
+  @override
+  String get kaabModeEveryPlayer => 'النمط أ · كل اللاعبين';
+
+  @override
+  String get kaabModeOwnTwo => 'النمط ب · ورقتان من يدك';
+
+  @override
+  String get powerHintTakeGive => 'خد وهات · اختار كارتًا من يدك ثم كارتًا من لاعب آخر';
+
+  @override
+  String get powerHintKaabMode => 'اختار نمطًا واحدًا فقط لكعب داير';
+
+  @override
+  String get powerHintKaabDayr => 'كعب داير · اكشف الكروت المختارة سرًا';
+
+  @override
+  String get powerHintKhud => 'خُد · اختار كارتًا من يدك ثم اختار لاعبًا آخر';
+
+  @override
+  String get powerHintBasra => 'بصرة · اختار كارتًا من يدك لإزالته';
+
 }
