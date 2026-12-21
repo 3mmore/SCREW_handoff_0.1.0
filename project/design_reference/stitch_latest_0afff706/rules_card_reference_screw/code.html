@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rules &amp; Card Reference — SCREW</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D4AF37',
+        'on-primary': '#0A1128',
+        'gold-light': '#F4E3A1',
+        'gold-dark': '#8A6D1F',
+        'felt': '#0B3D2E',
+        'felt-vignette': '#062218',
+        'navy': '#0A1128',
+        'surface': '#0B3D2E',
+        'on-surface': '#F5EFE0',
+        'surface-container': '#0A1128',
+        'on-surface-container': '#F5EFE0',
+        'surface-container-low': '#062218',
+        'on-surface-variant': '#A8B0A5',
+        'card-face': '#FAF6EC',
+        'on-card-face': '#14161C',
+        'card-low': '#1E7A56',
+        'card-mid': '#1B2A5A',
+        'card-high': '#B3202A',
+        'suit-red': '#B3202A',
+        'suit-black': '#14161C',
+        'amber-glow': '#FFB547',
+        'success': '#2ECC71',
+        'danger': '#C0392B',
+        'on-danger': '#FAF6EC',
+        'outline': '#8A6D1F',
+        'outline-variant': '#1C5945',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'arabic-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-flip': '240ms',
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .felt-table-bg {
+      background: radial-gradient(circle at 50% 25%, #0B3D2E 0%, #062218 88%);
+    }
+  </style>
+</head>
+<body class="bg-felt-vignette text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto felt-table-bg relative flex flex-col gap-gutter-lg px-page-margin pt-12 pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Contextual Header -->
+    <header class="flex items-center justify-between">
+      <button type="button" aria-label="Back" class="w-10 h-10 rounded-full bg-navy border border-outline/60 text-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md">arrow_back</span>
+      </button>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Rules &amp; Card Guide</h1>
+      <span class="w-10"></span>
+    </header>
+
+    <!-- Step-by-Step Rules (60-Card Physical Box) -->
+    <section class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-gold-light">How to Play</h2>
+        <span class="font-label text-label-sm text-on-surface-variant">60-Card Deck</span>
+      </div>
+      <div class="grid grid-cols-1 gap-gutter-sm">
+        <article class="rounded-lg bg-navy border border-outline/40 p-gutter-md flex items-start gap-gutter-md">
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Deal &amp; Inspect 2 Cards</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Each player starts with 4 face-down cards and inspects exactly 2 of them. Never change card positions.</p>
+          </div>
+        </article>
+        <article class="rounded-lg bg-navy border border-outline/40 p-gutter-md flex items-start gap-gutter-md">
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Draw, Swap, or Activate Command</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Commands activate ONLY when drawn from the draw pile. If held in your 4 hidden cards, they count as points.</p>
+          </div>
+        </article>
+        <article class="rounded-lg bg-navy border border-outline/40 p-gutter-md flex items-start gap-gutter-md">
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Call SCREW &amp; Final Turn</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Call SCREW to end the round. Every other player gets 1 final turn, then all cards reveal. Lowest total wins.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Authentic Commands & Scoring Values -->
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-gold-light">Commands &amp; Scoring</h2>
+      <div class="rounded-lg bg-navy border border-outline/50 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-outline/40 bg-surface-container-low">
+              <th data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-md">Card</th>
+              <th data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-sm">Pts</th>
+              <th data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-md">Effect</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline/25">
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-card-low flex items-center justify-center font-headline text-label-sm text-card-low shrink-0">-1</span>
+                <span class="font-label text-label-sm text-on-surface">-1 Card</span>
+              </td>
+              <td class="font-label text-label-sm text-success py-gutter-sm px-gutter-sm tabular-nums">-1</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Reduces score by 1</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-primary flex items-center justify-center font-headline text-label-sm text-card-low shrink-0">0</span>
+                <span class="font-label text-label-sm text-on-surface">Screw Driver</span>
+              </td>
+              <td class="font-label text-label-sm text-success py-gutter-sm px-gutter-sm tabular-nums">0</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">مفك • Zero points</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-amber-glow flex items-center justify-center font-headline text-label-sm text-card-mid shrink-0">7–8</span>
+                <span class="font-label text-label-sm text-amber-glow">Peek Own</span>
+              </td>
+              <td class="font-label text-label-sm text-on-surface py-gutter-sm px-gutter-sm tabular-nums">7–8</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Look at 1 of your cards</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-amber-glow flex items-center justify-center font-headline text-label-sm text-card-high shrink-0">9–10</span>
+                <span class="font-label text-label-sm text-amber-glow">Spy</span>
+              </td>
+              <td class="font-label text-label-sm text-on-surface py-gutter-sm px-gutter-sm tabular-nums">9–10</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Look at 1 opponent card</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-amber-glow flex items-center justify-center font-arabic text-label-sm text-card-high shrink-0">خد</span>
+                <span class="font-label text-label-sm text-amber-glow">Take &amp; Give</span>
+              </td>
+              <td class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-sm">—</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Blind swap with another player</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-amber-glow flex items-center justify-center font-arabic text-label-sm text-card-mid shrink-0">كعب</span>
+                <span class="font-label text-label-sm text-amber-glow">Kaab Dayr</span>
+              </td>
+              <td class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-sm">—</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Look at 1 card of every player</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-amber-glow flex items-center justify-center font-arabic text-label-sm text-card-high shrink-0">بصرة</span>
+                <span class="font-label text-label-sm text-amber-glow">Basra</span>
+              </td>
+              <td class="font-label text-label-sm text-on-surface-variant py-gutter-sm px-gutter-sm">—</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">Get rid of 1 card from hand</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-face border border-card-high flex items-center justify-center font-headline text-label-sm text-card-high shrink-0">+20</span>
+                <span class="font-label text-label-sm text-on-surface">+20 Card</span>
+              </td>
+              <td class="font-label text-label-sm text-on-danger bg-danger/80 rounded-sm py-gutter-sm px-gutter-sm tabular-nums">+20</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">High penalty if kept</td>
+            </tr>
+            <tr>
+              <td class="py-gutter-sm px-gutter-md flex items-center gap-gutter-sm">
+                <span class="w-8 h-9 rounded-sm bg-card-high border border-gold-light flex items-center justify-center font-headline text-label-sm text-card-face shrink-0">25</span>
+                <span class="font-label text-label-sm text-on-surface">Red SCREW</span>
+              </td>
+              <td class="font-label text-label-sm text-on-danger bg-danger/80 rounded-sm py-gutter-sm px-gutter-sm tabular-nums">25</td>
+              <td class="font-body text-body-md text-on-surface-variant py-gutter-sm px-gutter-md">سكرو أحمر • 25 points</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="font-body text-label-sm text-on-surface-variant">Note: Exact per-card quantities in the 60-card deck are unconfirmed and not invented.</p>
+    </section>
+  </main>
+
+
+</body></html>

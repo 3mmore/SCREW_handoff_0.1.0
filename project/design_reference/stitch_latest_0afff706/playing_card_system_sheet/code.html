@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playing Card System Sheet — SCREW (سكرو)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D4AF37',
+        'on-primary': '#0A1128',
+        'gold-light': '#F4E3A1',
+        'gold-dark': '#8A6D1F',
+        'felt': '#0B3D2E',
+        'felt-vignette': '#062218',
+        'navy': '#0A1128',
+        'surface': '#0B3D2E',
+        'on-surface': '#F5EFE0',
+        'surface-container': '#0A1128',
+        'on-surface-container': '#F5EFE0',
+        'surface-container-low': '#062218',
+        'on-surface-variant': '#A8B0A5',
+        'card-face': '#FAF6EC',
+        'on-card-face': '#14161C',
+        'card-low': '#1E7A56',
+        'card-mid': '#1B2A5A',
+        'card-high': '#B3202A',
+        'suit-red': '#B3202A',
+        'suit-black': '#14161C',
+        'amber-glow': '#FFB547',
+        'success': '#2ECC71',
+        'danger': '#C0392B',
+        'on-danger': '#FAF6EC',
+        'outline': '#8A6D1F',
+        'outline-variant': '#1C5945',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'arabic-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-flip': '240ms',
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .felt-surface {
+      background: radial-gradient(circle at 50% 30%, #0B3D2E 0%, #062218 90%);
+    }
+    .playing-card-shadow {
+      box-shadow: 0 10px 24px -4px rgba(2, 12, 8, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .amber-glow-ring {
+      box-shadow: 0 0 18px rgba(255, 181, 71, 0.65);
+    }
+    .embossed-num {
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 -0.5px 0 rgba(20, 22, 28, 0.18);
+    }
+  </style>
+</head>
+<body class="felt-surface text-on-surface font-body antialiased p-gutter-xl">
+  <!-- Master Card Back Definition (Burgundy & Gold Guilloché) -->
+  <svg class="w-0 h-0 absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <radialGradient id="burgundyField" cx="50%" cy="50%" r="62%"><stop offset="0%" stop-color="#6A1B2E"></stop><stop offset="55%" stop-color="#450F1C"></stop><stop offset="100%" stop-color="#27060F"></stop></radialGradient>
+      <radialGradient id="medallionCore" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#3E0C18"></stop><stop offset="100%" stop-color="#1E040A"></stop></radialGradient>
+      <linearGradient id="goldFoil" x1="0" y1="0" x2="600" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9A7B2C"></stop><stop offset="28%" stop-color="#F7E8AC"></stop><stop offset="52%" stop-color="#D4AF37"></stop><stop offset="76%" stop-color="#F7E8AC"></stop><stop offset="100%" stop-color="#9A7B2C"></stop></linearGradient>
+      <linearGradient id="goldFoilVert" x1="300" y1="220" x2="300" y2="620" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FAF0C3"></stop><stop offset="50%" stop-color="#D4AF37"></stop><stop offset="100%" stop-color="#8A6D1F"></stop></linearGradient>
+      <linearGradient id="diagonalSheen" x1="0" y1="0" x2="600" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.16"></stop><stop offset="36%" stop-color="#F4E3A1" stop-opacity="0.05"></stop><stop offset="55%" stop-color="#1E040A" stop-opacity="0"></stop><stop offset="100%" stop-color="#F4E3A1" stop-opacity="0.08"></stop></linearGradient>
+      <pattern id="guillocheMaster" width="36" height="36" patternUnits="userSpaceOnUse">
+        <path d="M18 0L36 18L18 36L0 18Z" stroke="#E5C466" stroke-width="1.45" stroke-opacity="0.65"></path>
+        <path d="M18 5L31 18L18 31L5 18Z" stroke="#B68F34" stroke-width="1.05" stroke-opacity="0.68"></path>
+        <circle cx="0" cy="0" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle><circle cx="36" cy="0" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle>
+        <circle cx="0" cy="36" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle><circle cx="36" cy="36" r="14" stroke="#D4AF37" stroke-width="0.9" stroke-opacity="0.48"></circle>
+        <circle cx="18" cy="18" r="6.5" stroke="#F4E3A1" stroke-width="0.85" stroke-opacity="0.5"></circle><circle cx="18" cy="18" r="2" fill="#F4E3A1" fill-opacity="0.62"></circle>
+      </pattern>
+      <clipPath id="innerFieldClip"><rect x="30" y="30" width="540" height="780" rx="8"></rect></clipPath>
+    </defs>
+    <symbol id="card-back-master" viewBox="0 0 600 840">
+      <rect width="600" height="840" rx="14" fill="#FAF6EC"></rect>
+      <rect x="6" y="6" width="588" height="828" rx="12" fill="url(#burgundyField)"></rect>
+      <g clip-path="url(#innerFieldClip)">
+        <rect x="30" y="30" width="540" height="780" fill="url(#guillocheMaster)"></rect>
+        <g stroke="#F4E3A1" stroke-opacity="0.42" fill="none"><circle cx="300" cy="420" r="244" stroke-width="1.6" stroke-dasharray="5 6"></circle><circle cx="300" cy="420" r="216" stroke-width="1.4"></circle><circle cx="300" cy="420" r="188" stroke-width="1.6" stroke-dasharray="2 4"></circle></g>
+        <g id="cb-top-band" stroke="url(#goldFoil)" stroke-opacity="0.78"><path d="M116 30L300 136L484 30" stroke-width="2"></path><path d="M176 30L300 100L424 30" stroke-width="1.4"></path><line x1="300" y1="30" x2="300" y2="180" stroke-width="1.6"></line><path d="M206 108H394" stroke-width="1.2" stroke-opacity="0.65"></path></g>
+        <use href="#cb-top-band" transform="rotate(180 300 420)"></use>
+      </g>
+      <rect x="16" y="16" width="568" height="808" rx="10" stroke="url(#goldFoil)" stroke-width="4.5" fill="none"></rect>
+      <rect x="30" y="30" width="540" height="780" rx="8" stroke="url(#goldFoil)" stroke-width="1.8" stroke-opacity="0.92" fill="none"></rect>
+      <rect x="37" y="37" width="526" height="766" rx="5" stroke="#F4E3A1" stroke-width="0.9" stroke-opacity="0.55" fill="none"></rect>
+      <g id="cb-corner" stroke="url(#goldFoil)" stroke-width="2.4" fill="#2A0710"><path d="M38 96V42C38 39.8 39.8 38 42 38H96" fill="none"></path><path d="M47 78V49H78" fill="none" stroke-width="1.5"></path><path d="M38 38L62 62" fill="none" stroke-width="1.4"></path><path d="M62 49L75 62L62 75L49 62Z" stroke-width="1.8"></path><circle cx="62" cy="62" r="3" fill="#F4E3A1" stroke="none"></circle></g>
+      <use href="#cb-corner" transform="translate(600, 0) scale(-1, 1)"></use><use href="#cb-corner" transform="translate(0, 840) scale(1, -1)"></use><use href="#cb-corner" transform="rotate(180 300 420)"></use>
+      <circle cx="300" cy="420" r="146" fill="#2A0710" stroke="url(#goldFoil)" stroke-width="5.5"></circle><circle cx="300" cy="420" r="133" stroke="url(#goldFoil)" stroke-width="1.8" stroke-opacity="0.9" fill="none"></circle><circle cx="300" cy="420" r="122" stroke="#F4E3A1" stroke-width="1.2" stroke-dasharray="3 4" stroke-opacity="0.8" fill="none"></circle><circle cx="300" cy="420" r="106" fill="url(#medallionCore)" stroke="url(#goldFoil)" stroke-width="2.4"></circle>
+      <text x="300" y="468" text-anchor="middle" fill="url(#goldFoilVert)" font-family="&#39;Playfair Display&#39;, serif" font-size="146" font-weight="700">S</text>
+      <line x1="274" y1="420" x2="326" y2="420" stroke="#22050C" stroke-width="6" stroke-linecap="round"></line><line x1="276" y1="420" x2="324" y2="420" stroke="#FAF0C3" stroke-width="2" stroke-linecap="round"></line>
+      <g id="cb-wordmark"><line x1="174" y1="636" x2="232" y2="636" stroke="url(#goldFoil)" stroke-width="1.8"></line><text x="300" y="643" text-anchor="middle" fill="#FAF0C3" font-family="&#39;Playfair Display&#39;, serif" font-size="23" font-weight="700" letter-spacing="8">SCREW</text><line x1="368" y1="636" x2="426" y2="636" stroke="url(#goldFoil)" stroke-width="1.8"></line></g>
+      <use href="#cb-wordmark" transform="rotate(180 300 420)"></use>
+      <rect width="600" height="840" rx="14" fill="url(#diagonalSheen)" pointer-events="none"></rect>
+    </symbol>
+  </svg>
+
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline/40 pb-gutter-lg">
+      <div>
+        <span class="font-label text-label-sm uppercase tracking-widest text-gold-light">COMPLETE CARD-FACE SYSTEM • SCREW (سكرو)</span>
+        <h1 class="font-headline text-headline-lg text-primary mt-1">Playing Card System Sheet</h1>
+        <p class="font-body text-body-md text-on-surface-variant mt-1">All ordinary numbered cards (1–6), all command cards (7, 8, 9, 10, Take &amp; Give, Kaab Dayr, Basra), all special scoring cards (-1, Screw Driver 0, +20, Red SCREW 25), and the burgundy-gold card back.</p>
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-navy border border-primary/50 text-gold-light font-label text-label-sm">
+          60-Card Deck • 4 Cards / Player
+        </span>
+        <span class="font-label text-label-sm text-amber-glow">
+          Per-card quantities unverified (pending box count confirmation)
+        </span>
+      </div>
+    </header>
+
+    <!-- 1. Card Back & All Ordinary Numbered Cards (1 to 6) -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h2 class="font-title text-title-md text-gold-light">1. Card Back &amp; All Ordinary Numbered Cards (1–6)</h2>
+        <span class="font-label text-label-sm text-on-surface-variant">Low (1–3) Emerald • Mid (4–6) Navy • Qty: Unverified</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-md">
+        <!-- Card Back -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face playing-card-shadow overflow-hidden">
+            <svg class="w-full h-full block" viewBox="0 0 600 840"><use href="#card-back-master"></use></svg>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">Card Back</span>
+        </div>
+
+        <!-- Card 1 (Low • Sun-Burst) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">1</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="5"></circle><path d="M16 3V7M16 25V29M3 16H7M25 16H29"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-9 h-9 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="6"></circle><path d="M16 2V7M16 25V30M2 16H7M25 16H30M6.1 6.1L9.6 9.6M22.4 22.4L25.9 25.9M25.9 6.1L22.4 9.6M9.6 22.4L6.1 25.9"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-low leading-none embossed-num absolute">1</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">1</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="5"></circle></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">1 (1 pt)</span>
+        </div>
+
+        <!-- Card 2 (Low • Crescent Moon) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">2</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 6A11 11 0 1 0 26 22A9 9 0 1 1 21 6Z"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 6A11 11 0 1 0 26 22A9 9 0 1 1 21 6Z"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-low leading-none embossed-num absolute">2</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">2</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 6A11 11 0 1 0 26 22A9 9 0 1 1 21 6Z"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">2 (2 pts)</span>
+        </div>
+
+        <!-- Card 3 (Low • Laurel Leaf) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">3</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 26V6M16 18C10 18 7 13 7 8C12 8 16 12 16 18ZM16 14C22 14 25 9 25 4C20 4 16 8 16 14Z"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 26V6M16 18C10 18 7 13 7 8C12 8 16 12 16 18ZM16 14C22 14 25 9 25 4C20 4 16 8 16 14Z"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-low leading-none embossed-num absolute">3</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-low leading-none">3</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 26V6"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">3 (3 pts)</span>
+        </div>
+
+        <!-- Card 4 (Mid • Crown Diamond) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">4</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4L26 16L16 28L6 16L16 4Z"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 3L27 16L16 29L5 16L16 3Z"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-mid leading-none embossed-num absolute">4</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">4</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4L26 16L16 28L6 16L16 4Z"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">4 (4 pts)</span>
+        </div>
+
+        <!-- Card 5 (Mid • Sun-Burst) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">5</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="5"></circle><path d="M16 3V7M16 25V29M3 16H7M25 16H29"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-9 h-9 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="6"></circle><path d="M16 2V7M16 25V30M2 16H7M25 16H30"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-mid leading-none embossed-num absolute">5</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">5</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="5"></circle></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">5 (5 pts)</span>
+        </div>
+
+        <!-- Card 6 (Mid • Crown Diamond) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary/80 p-0.5 flex flex-col justify-between">
+              <div class="w-full h-full rounded-sm border border-primary/35 p-1.5 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">6</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4L26 16L16 28L6 16L16 4Z"></path></svg>
+                </div>
+                <div class="relative flex items-center justify-center my-auto">
+                  <div class="w-12 h-12 rounded-full border border-primary/35 bg-gold-light/15 flex items-center justify-center">
+                    <svg class="w-9 h-9 text-primary/35" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 3L27 16L16 29L5 16L16 3Z"></path><path d="M11 13L13.5 9L16 12L18.5 9L21 13H11Z"></path></svg>
+                  </div>
+                  <span class="font-headline font-bold text-display-lg-mobile text-card-mid leading-none embossed-num absolute">6</span>
+                </div>
+                <div class="flex items-center justify-between rotate-180">
+                  <span class="font-headline font-bold text-label-sm text-card-mid leading-none">6</span>
+                  <svg class="w-3 h-3 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4L26 16L16 28L6 16L16 4Z"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">6 (6 pts)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. All Command Cards (7, 8, 9, 10, Take & Give, Kaab Dayr, Basra) -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h2 class="font-title text-title-md text-gold-light">2. Command Cards (Activate Only When Drawn From Draw Pile)</h2>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-navy border border-amber-glow/70 font-label text-label-sm text-amber-glow">7, 8, 9, 10 are Command Cards • Qty: Unverified</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-gutter-md">
+        <!-- 7: Peek Own -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-headline font-bold text-label-sm text-card-mid leading-none">7</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16C6.5 10 11 7.5 16 7.5C21 7.5 25.5 10 29 16C25.5 22 21 24.5 16 24.5C11 24.5 6.5 22 3 16Z"></path><circle cx="16" cy="16" r="3.5" fill="currentColor"></circle></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-mid text-card-face font-label text-label-sm leading-none">PEEK</span>
+                <span class="font-arabic text-label-sm text-on-card-face leading-none">بصة على ورقتك</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-mid self-end rotate-180 leading-none">7</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">7 • Peek Own</span>
+        </div>
+
+        <!-- 8: Peek Own -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-headline font-bold text-label-sm text-card-mid leading-none">8</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16C6.5 10 11 7.5 16 7.5C21 7.5 25.5 10 29 16C25.5 22 21 24.5 16 24.5C11 24.5 6.5 22 3 16Z"></path><circle cx="16" cy="16" r="3.5" fill="currentColor"></circle></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-mid text-card-face font-label text-label-sm leading-none">PEEK</span>
+                <span class="font-arabic text-label-sm text-on-card-face leading-none">بصة على ورقتك</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-mid self-end rotate-180 leading-none">8</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">8 • Peek Own</span>
+        </div>
+
+        <!-- 9: Spy Opponent -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-headline font-bold text-label-sm text-card-high leading-none">9</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 17C5 12 8.8 9.8 13 9.8C17.2 9.8 21 12 24 17C21 22 17.2 24.2 13 24.2C8.8 24.2 5 22 2 17Z"></path><circle cx="13" cy="17" r="2.8" fill="currentColor"></circle><path d="M21 6H29V13M29 6L21 14"></path></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-high text-card-face font-label text-label-sm leading-none">SPY</span>
+                <span class="font-arabic text-label-sm text-on-card-face leading-none">بصة على خصمك</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-high self-end rotate-180 leading-none">9</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">9 • Spy Opponent</span>
+        </div>
+
+        <!-- 10: Spy Opponent -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-headline font-bold text-label-sm text-card-high leading-none">10</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 17C5 12 8.8 9.8 13 9.8C17.2 9.8 21 12 24 17C21 22 17.2 24.2 13 24.2C8.8 24.2 5 22 2 17Z"></path><circle cx="13" cy="17" r="2.8" fill="currentColor"></circle><path d="M21 6H29V13M29 6L21 14"></path></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-high text-card-face font-label text-label-sm leading-none">SPY</span>
+                <span class="font-arabic text-label-sm text-on-card-face leading-none">بصة على خصمك</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-high self-end rotate-180 leading-none">10</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">10 • Spy Opponent</span>
+        </div>
+
+        <!-- Take & Give (خد وهات) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-arabic font-bold text-label-sm text-card-high leading-none">خد وهات</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12C10 7 20 7 25 12M21 12H25V8"></path><path d="M26 20C22 25 12 25 7 20M11 20H7V24"></path></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-high text-card-face font-label text-label-sm leading-none">TAKE &amp; GIVE</span>
+              </div>
+              <span class="font-arabic font-bold text-label-sm text-card-high self-end leading-none">تبديل أعمى</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">Take &amp; Give</span>
+        </div>
+
+        <!-- Kaab Dayr (كعب داير) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-arabic font-bold text-label-sm text-card-mid leading-none">كعب داير</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="9" stroke-dasharray="4 3"></circle><circle cx="16" cy="16" r="3" fill="currentColor"></circle></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-mid text-card-face font-label text-label-sm leading-none">KAAB DAYR</span>
+              </div>
+              <span class="font-arabic font-bold text-label-sm text-card-mid self-end leading-none">ورقة من الكل</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">Kaab Dayr</span>
+        </div>
+
+        <!-- Basra (البصرة) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 border-2 border-amber-glow amber-glow-ring flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-amber-glow/80 bg-gold-light/15 p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-arabic font-bold text-label-sm text-card-high leading-none">البصرة</span>
+                <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 my-auto text-center">
+                <div class="w-9 h-9 rounded-full bg-card-face border border-amber-glow/80 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-gold-dark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="16" height="20" rx="2"></rect><path d="M12 12L20 20M20 12L12 20"></path></svg>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-card-high text-card-face font-label text-label-sm leading-none">BASRA</span>
+              </div>
+              <span class="font-arabic font-bold text-label-sm text-card-high self-end leading-none">تخلّص من ورقة</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant text-center">Basra</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Special Scoring Cards -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h2 class="font-title text-title-md text-gold-light">3. Special Scoring Cards</h2>
+        <span class="font-label text-label-sm text-on-surface-variant">Qty: Unverified (60-card total confirmed)</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-lg">
+        <!-- -1 Card -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-card-low p-1.5 flex flex-col justify-between">
+              <span class="font-headline font-bold text-label-sm text-card-low leading-none">-1</span>
+              <div class="flex flex-col items-center text-center my-auto">
+                <span class="font-headline font-bold text-display-lg-mobile text-card-low leading-none embossed-num">-1</span>
+                <span class="font-arabic text-label-sm text-card-low font-bold mt-1">ناقص نقطة</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-low self-end rotate-180 leading-none">-1</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">-1 (-1 pt)</span>
+        </div>
+
+        <!-- Screw Driver (0 pts) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-primary p-1.5 flex flex-col justify-between">
+              <span class="font-headline font-bold text-label-sm text-card-low leading-none">0</span>
+              <div class="flex flex-col items-center justify-center gap-1 text-card-low my-auto">
+                <svg class="w-8 h-8 text-gold-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                <span class="font-arabic text-label-sm font-bold leading-none">مفك</span>
+                <span class="font-label text-label-sm leading-none">Screw Driver</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-low self-end leading-none">0</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">Screw Driver (0 pts)</span>
+        </div>
+
+        <!-- +20 Card -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-face p-1.5 playing-card-shadow flex flex-col justify-between">
+            <div class="w-full h-full rounded-DEFAULT border border-card-high p-1.5 flex flex-col justify-between">
+              <span class="font-headline font-bold text-label-sm text-card-high leading-none">+20</span>
+              <div class="flex flex-col items-center text-center my-auto">
+                <span class="font-headline font-bold text-headline-lg text-card-high leading-none embossed-num">+20</span>
+                <span class="font-arabic text-label-sm text-card-high font-bold mt-1">+٢٠ نقطة</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm text-card-high self-end rotate-180 leading-none">+20</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">+20 (+20 pts)</span>
+        </div>
+
+        <!-- Red SCREW (25 pts) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-28 h-40 rounded-card bg-card-high p-1.5 playing-card-shadow flex flex-col justify-between text-card-face">
+            <div class="w-full h-full rounded-DEFAULT border border-gold-light p-1.5 flex flex-col justify-between">
+              <span class="font-headline font-bold text-label-sm leading-none">25</span>
+              <div class="flex flex-col items-center text-center my-auto">
+                <span class="font-headline font-bold text-headline-lg leading-none">25</span>
+                <span class="font-arabic text-label-sm text-gold-light mt-1 leading-none">سكرو أحمر</span>
+                <span class="font-label text-label-sm text-card-face mt-0.5 leading-none">Red SCREW</span>
+              </div>
+              <span class="font-headline font-bold text-label-sm self-end rotate-180 leading-none">25</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">Red SCREW (25 pts)</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

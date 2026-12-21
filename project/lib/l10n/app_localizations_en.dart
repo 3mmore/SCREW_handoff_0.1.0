@@ -1,0 +1,437 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'SCREW';
+
+  @override
+  String get guest => 'Continue as Guest';
+
+  @override
+  String get google => 'Continue with Google';
+
+  @override
+  String get facebook => 'Continue with Facebook';
+
+  @override
+  String get apple => 'Continue with Apple';
+
+  @override
+  String get terms => 'Terms of Use';
+
+  @override
+  String get privacy => 'Privacy Policy';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get guestNote => 'Play with friends around the table';
+
+  @override
+  String get login => 'Welcome to the table';
+
+  @override
+  String get tableReady => 'Table Ready';
+
+  @override
+  String get playBots => 'Play vs Bots';
+
+  @override
+  String get passPlay => 'Pass & Play';
+
+  @override
+  String get createRoom => 'Create Room';
+
+  @override
+  String get joinRoom => 'Join Room';
+
+  @override
+  String get settingsRules => 'Settings & Rules';
+
+  @override
+  String get guestName => 'Guest Player';
+
+  @override
+  String get roundTurn => 'Round 2 • Turn 4';
+
+  @override
+  String get powerGuide => 'Power Guide';
+
+  @override
+  String get deckCount => 'Deck (28)';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get yourTurn => 'Your Turn';
+
+  @override
+  String get swap => 'Swap';
+
+  @override
+  String get callScrew => 'Call Screw';
+
+  @override
+  String get peek => 'PEEK';
+
+  @override
+  String get spy => 'SPY';
+
+  @override
+  String get blindSwap => 'BLIND SWAP';
+
+  @override
+  String get lookSwap => 'LOOK & SWAP';
+
+  @override
+  String get skipPower => 'Skip Power';
+
+  @override
+  String get confirmSwap => 'Confirm Swap';
+
+  @override
+  String get chooseCards => 'Choose two cards';
+
+  @override
+  String get rulesTitle => 'Rules & Card Guide';
+
+  @override
+  String get howToPlay => 'How to Play';
+
+  @override
+  String get dealPeekTitle => 'Deal & Initial Peek';
+
+  @override
+  String get dealPeekBody =>
+      'Each player gets four face-down cards and may privately peek at two for three seconds. One card starts the discard pile.';
+
+  @override
+  String get drawSwapTitle => 'Draw, Swap, or Trigger Power';
+
+  @override
+  String get drawSwapBody =>
+      'Draw from the draw pile or take the top discard. A discard-pile card must be swapped into your hand. Only discarding a card drawn from the draw pile activates its power.';
+
+  @override
+  String get screwTitle => 'Call Screw';
+
+  @override
+  String get screwBody =>
+      'Call Screw before drawing when you think you hold the lowest total. Every other player gets exactly one final turn, then all hands are revealed.';
+
+  @override
+  String get cardReference => 'All Cards & Powers';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get tableLanguage => 'Table Language';
+
+  @override
+  String get audioHaptics => 'Audio & Haptics';
+
+  @override
+  String get soundEffects => 'Sound Effects';
+
+  @override
+  String get ambientMusic => 'Ambient Lounge';
+
+  @override
+  String get cardHaptics => 'Card Haptics';
+
+  @override
+  String get tableFelt => 'Table Felt';
+
+  @override
+  String get emeraldClassic => 'Emerald Classic';
+
+  @override
+  String get aboutScrew => 'About SCREW';
+
+  @override
+  String get authNotice =>
+      'Google sign-in is disabled until OAuth credentials and server-side account linking are configured. Guest accounts work now.';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get modeSetup => 'Mode Setup';
+
+  @override
+  String get onlineRooms => 'Online Rooms';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get leave => 'Leave Game';
+
+  @override
+  String get results => 'Round Results';
+
+  @override
+  String get matchResults => 'Match Results';
+
+  @override
+  String get reconnecting => 'Reconnecting…';
+
+  @override
+  String get errorTitle => 'Something went wrong';
+
+  @override
+  String get empty => 'Nothing here yet';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get splash => 'Shuffling the deck…';
+
+  @override
+  String get rules => 'Rules';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get soundOn => 'On';
+
+  @override
+  String get soundOff => 'Off';
+
+  @override
+  String get roundScore => 'Round score';
+
+  @override
+  String get yourCards => 'Your cards';
+
+  @override
+  String get players => 'Players';
+
+  @override
+  String get drawPile => 'Draw pile';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get designRefMissing =>
+      'The Stitch screen reference for this page has not been provided yet.';
+
+  @override
+  String get playerLayla => 'Layla';
+
+  @override
+  String get playerOmar => 'Omar';
+
+  @override
+  String get playerNora => 'Nora';
+
+  @override
+  String get playerKarim => 'Karim';
+
+  @override
+  String get wildCard => 'WILD';
+
+  @override
+  String get penaltyCard => 'PENALTY';
+
+  @override
+  String get wildPoints => '0 pts';
+
+  @override
+  String get penaltyPoints => '+15 pts';
+
+  @override
+  String get tablePreviewNotice =>
+      'Table controls are a visual preview; gameplay wiring is Step 3.';
+
+  @override
+  String get languageShortArabic => 'عربي';
+
+  @override
+  String get versionLabel => 'Version 1.0';
+
+  @override
+  String get scoringTitle => 'Scoring';
+
+  @override
+  String get scoringBody =>
+      'At reveal, the strictly lowest hand scores zero. If the Screw caller is not strictly lowest (a tie counts against the caller), add 10 to the caller’s hand total. The match winner is the player with the lowest cumulative score.';
+
+  @override
+  String get playersLabel => 'Players';
+
+  @override
+  String get difficultyLabel => 'Bot difficulty';
+
+  @override
+  String get roundsLabel => 'Rounds';
+
+  @override
+  String get turnTimerLabel => 'Turn timer';
+
+  @override
+  String get timerOffLabel => 'Off';
+
+  @override
+  String get seconds30Label => '30 seconds';
+
+  @override
+  String get seconds60Label => '60 seconds';
+
+  @override
+  String get easyLabel => 'Easy';
+
+  @override
+  String get mediumLabel => 'Medium';
+
+  @override
+  String get hardLabel => 'Hard';
+
+  @override
+  String get startGame => 'Start Game';
+
+  @override
+  String get initialPeekPrompt =>
+      'Choose two cards to peek at for three seconds. Remember them when they turn back.';
+
+  @override
+  String get confirmPeek => 'Peek at selected cards';
+
+  @override
+  String get selectTwoCards => 'Select exactly two cards';
+
+  @override
+  String get drawFromPile => 'Draw';
+
+  @override
+  String get takeDiscard => 'Take discard';
+
+  @override
+  String get discardDrawn => 'Discard drawn card';
+
+  @override
+  String get tapToSwap => 'Tap one of your four cards to swap';
+
+  @override
+  String get botThinking => 'Thinking…';
+
+  @override
+  String get roundFinished => 'Round complete';
+
+  @override
+  String get matchFinished => 'Match complete';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get playAgain => 'Play Again';
+
+  @override
+  String get scoreLabel => 'Score';
+
+  @override
+  String get awardedPoints => 'Round points';
+
+  @override
+  String get rawScore => 'Hand total';
+
+  @override
+  String get eventDraw => 'drew a card';
+
+  @override
+  String get eventTakeDiscard => 'took the discard';
+
+  @override
+  String get eventSwap => 'swapped a card';
+
+  @override
+  String get eventDiscard => 'discarded a card';
+
+  @override
+  String get eventScrew => 'called Screw';
+
+  @override
+  String get eventPower => 'used a power';
+
+  @override
+  String get eventRound => 'round finished';
+
+  @override
+  String get discardMustSwap =>
+      'A discard-pile card must be swapped into your hand.';
+
+  @override
+  String get passDevice => 'Pass the device to the next player';
+
+  @override
+  String get readyLabel => 'I’m ready';
+
+  @override
+  String get playBotsTitle => 'Play vs Bots';
+
+  @override
+  String get gameOver => 'The match is over';
+
+  @override
+  String get backToHome => 'Back to Home';
+
+  @override
+  String get botOne => 'Dealer Bot';
+
+  @override
+  String get botTwo => 'Card Shark';
+
+  @override
+  String get botThree => 'The Strategist';
+
+  @override
+  String get youLabel => 'You';
+
+  @override
+  String get eventRoundStart => 'started the round';
+
+  @override
+  String get playerOneSeat => 'Player One';
+
+  @override
+  String get playerTwoSeat => 'Player Two';
+
+  @override
+  String get playerThreeSeat => 'Player Three';
+
+  @override
+  String get playerFourSeat => 'Player Four';
+
+  @override
+  String get onlineNotAvailable =>
+      'Online rooms are not connected to a backend yet. Play locally against bots or choose Pass & Play.';
+}

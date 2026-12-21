@@ -1,0 +1,36 @@
+name: SCREW CI
+
+# The repository root only contained SCREW_handoff_0.1.0.zip;
+# the extracted Flutter project lives in project/.
+# This workflow runs from project/ on GitHub-hosted runners,
+# which have network access to pub.dev / Flutter downloads and an Android SDK.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter version
+        run: flutter --version
+      - name: flutter pub get
+        run: flutter pub get
+      - name: dart analyze (info allowed, errors/warnings fail via flutter analyze)
+        run: flutter analyze --no-fatal-infos
+      - name: flutter test
+        run: flutter test --reporter expanded
+      - name: Backend integration runner (standalone dart program, not flutter test)
+        run: dart run backend/test/server_integration_test.dart
+      - name: Android debug APK
+        run: flutter build apk --debug

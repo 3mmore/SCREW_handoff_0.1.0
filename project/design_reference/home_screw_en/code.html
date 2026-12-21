@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Home — SCREW</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D4AF37',
+        'on-primary': '#0A1128',
+        'gold-light': '#F4E3A1',
+        'gold-dark': '#8A6D1F',
+        'felt': '#0B3D2E',
+        'felt-vignette': '#062218',
+        'navy': '#0A1128',
+        'surface': '#0B3D2E',
+        'on-surface': '#F5EFE0',
+        'surface-container': '#0A1128',
+        'on-surface-container': '#F5EFE0',
+        'surface-container-low': '#062218',
+        'on-surface-variant': '#A8B0A5',
+        'card-face': '#FAF6EC',
+        'on-card-face': '#14161C',
+        'card-low': '#1E7A56',
+        'card-mid': '#1B2A5A',
+        'card-high': '#B3202A',
+        'suit-red': '#B3202A',
+        'suit-black': '#14161C',
+        'amber-glow': '#FFB547',
+        'success': '#2ECC71',
+        'danger': '#C0392B',
+        'on-danger': '#FAF6EC',
+        'outline': '#8A6D1F',
+        'outline-variant': '#1C5945',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'card': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'arabic-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'card-flip': '240ms',
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+      },
+      transitionDelay: {
+        'card-flip': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .felt-table-bg {
+      background: radial-gradient(circle at 50% 30%, #0B3D2E 0%, #062218 85%);
+    }
+    .gold-foil-btn {
+      background: linear-gradient(135deg, #F4E3A1 0%, #D4AF37 50%, #8A6D1F 100%);
+      box-shadow: 0 10px 24px -4px rgba(2, 12, 8, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-felt-vignette text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto felt-table-bg relative flex flex-col justify-between px-page-margin pt-12 pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header & Language Pill -->
+    <header class="flex items-center justify-between">
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-navy border border-outline/50">
+        <span class="w-2 h-2 rounded-full bg-success"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Table Ready</span>
+      </div>
+      <div role="group" aria-label="Language" class="inline-flex items-center rounded-full bg-navy border border-outline/60 p-0.5">
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant font-arabic text-arabic-md leading-none">عربي</button>
+      </div>
+    </header>
+
+    <!-- Brand Logo Crest -->
+    <section class="flex flex-col items-center text-center gap-gutter-xs py-gutter-md">
+      <svg class="w-28 h-28 drop-shadow-[0_12px_22px_rgba(2,12,8,0.88)]" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="homeCrestGold" x1="25" y1="20" x2="195" y2="200" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8A6D1F"></stop><stop offset="28%" stop-color="#F4E3A1"></stop><stop offset="55%" stop-color="#D4AF37"></stop><stop offset="82%" stop-color="#F4E3A1"></stop><stop offset="100%" stop-color="#8A6D1F"></stop>
+          </linearGradient>
+          <linearGradient id="homeCrestGoldVert" x1="110" y1="68" x2="110" y2="154" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F4E3A1"></stop><stop offset="52%" stop-color="#D4AF37"></stop><stop offset="100%" stop-color="#8A6D1F"></stop>
+          </linearGradient>
+        </defs>
+        <g stroke="url(#homeCrestGold)" stroke-linecap="round" stroke-opacity="0.55">
+          <line x1="110" y1="8" x2="110" y2="30" stroke-width="1.6"></line><line x1="110" y1="190" x2="110" y2="212" stroke-width="1.6"></line>
+          <line x1="8" y1="110" x2="30" y2="110" stroke-width="1.6"></line><line x1="190" y1="110" x2="212" y2="110" stroke-width="1.6"></line>
+          <line x1="36" y1="36" x2="52" y2="52" stroke-width="1.3"></line><line x1="184" y1="184" x2="168" y2="168" stroke-width="1.3"></line>
+          <line x1="184" y1="36" x2="168" y2="52" stroke-width="1.3"></line><line x1="36" y1="184" x2="52" y2="168" stroke-width="1.3"></line>
+        </g>
+        <g transform="rotate(-22 66 78)">
+          <rect x="42" y="34" width="48" height="68" rx="7" fill="#FAF6EC" stroke="url(#homeCrestGold)" stroke-width="1.8"></rect>
+          <rect x="47" y="39" width="38" height="58" rx="4.5" stroke="#D4AF37" stroke-width="0.8" stroke-opacity="0.7"></rect>
+        </g>
+        <g transform="rotate(22 154 78)">
+          <rect x="130" y="34" width="48" height="68" rx="7" fill="#0A1128" stroke="url(#homeCrestGold)" stroke-width="1.8"></rect>
+          <rect x="135" y="39" width="38" height="58" rx="4.5" stroke="#F4E3A1" stroke-width="0.8" stroke-opacity="0.6"></rect>
+        </g>
+        <circle cx="110" cy="112" r="74" fill="#0A1128" stroke="url(#homeCrestGold)" stroke-width="3.2"></circle>
+        <circle cx="110" cy="112" r="67" stroke="url(#homeCrestGold)" stroke-width="2.5" stroke-dasharray="1.5 4.2" stroke-opacity="0.85"></circle>
+        <circle cx="110" cy="112" r="61" stroke="url(#homeCrestGold)" stroke-width="1.4" stroke-opacity="0.9"></circle>
+        <circle cx="110" cy="112" r="48" fill="#0A1128" stroke="url(#homeCrestGold)" stroke-width="1.8"></circle>
+        <g id="home-laurel" fill="url(#homeCrestGold)" fill-opacity="0.9">
+          <path d="M55 128C49 124 47 117 51 112C55 117 57 123 55 128Z"></path><path d="M53 114C48 109 47 102 52 97C55 103 56 109 53 114Z"></path>
+          <path d="M55 100C51 94 52 87 57 83C59 89 59 95 55 100Z"></path><path d="M61 87C58 81 61 75 67 72C67 78 65 83 61 87Z"></path>
+          <path d="M62 140C56 138 53 132 56 126C60 130 62 135 62 140Z"></path><path d="M72 150C66 150 61 145 63 139C68 142 71 146 72 150Z"></path>
+        </g>
+        <use href="#home-laurel" transform="translate(220, 0) scale(-1, 1)"></use>
+        <path d="M110 24L123 39L110 54L97 39L110 24Z" fill="#0A1128" stroke="url(#homeCrestGold)" stroke-width="2.2"></path>
+        <path d="M102 38L106 32L110 36.5L114 32L118 38H102Z" fill="url(#homeCrestGold)"></path>
+        <ellipse cx="110" cy="112" rx="30" ry="10" transform="rotate(-24 110 112)" stroke="#D4AF37" stroke-width="1.1" stroke-opacity="0.6"></ellipse>
+        <text x="110" y="138" text-anchor="middle" fill="url(#homeCrestGoldVert)" font-family="&#39;Playfair Display&#39;, serif" font-size="78" font-weight="700">S</text>
+        <line x1="94" y1="112" x2="126" y2="112" stroke="#0A1128" stroke-width="3.8" stroke-linecap="round"></line>
+        <line x1="95.5" y1="112" x2="124.5" y2="112" stroke="#F4E3A1" stroke-width="1.2" stroke-linecap="round"></line>
+      </svg>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-6 h-px bg-primary/70"></span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-primary tracking-widest">SCREW</h1>
+        <span class="w-6 h-px bg-primary/70"></span>
+      </div>
+      <p data-design-text-token="arabic-md" class="font-arabic text-arabic-md text-gold-light" dir="rtl">سكرو</p>
+    </section>
+
+    <!-- Main Mode Menu -->
+    <nav aria-label="Game Modes" class="flex flex-col gap-gutter-md">
+      <!-- Primary CTA: Play vs Bots -->
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="gold-foil-btn w-full min-h-14 px-gutter-xl py-gutter-md rounded-md text-on-primary font-label text-label-lg flex items-center justify-between transition-transform duration-state-change ease-state-change active:scale-[0.98]">
+        <span class="inline-flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md">Play vs Bots</span>
+        </span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+
+      <!-- Secondary Actions -->
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 px-gutter-md py-gutter-md rounded-md bg-navy border border-outline/60 text-on-surface flex items-center justify-center gap-gutter-sm shadow-lg hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">group</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Pass &amp; Play</span>
+        </button>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 px-gutter-md py-gutter-md rounded-md bg-navy border border-outline/60 text-on-surface flex items-center justify-center gap-gutter-sm shadow-lg hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Room</span>
+        </button>
+      </div>
+
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-12 px-gutter-xl py-gutter-md rounded-md bg-navy border border-primary/70 text-primary flex items-center justify-center gap-gutter-sm shadow-lg hover:bg-navy/90 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">meeting_room</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Room</span>
+      </button>
+
+      <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" type="button" class="w-full min-h-12 px-gutter-lg py-gutter-sm rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant flex items-center justify-between hover:border-outline transition-colors duration-state-change">
+        <span class="inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Settings &amp; Rules</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Profile, Coins & Sound Bar -->
+    <footer class="pt-gutter-lg flex items-center justify-between gap-gutter-sm">
+      <!-- Profile Chip -->
+      <div data-component-id="chip-player-idle" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline/50">
+        <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">K</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Karim</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Coins Chip -->
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-navy border border-outline/60 text-on-surface">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">toll</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">2,450</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sound" class="w-10 h-10 rounded-full bg-navy border border-outline/60 text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">volume_up</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,1093 @@
+{
+  "project": "SCREW authoritative multiplayer reconstruction",
+  "formatVersion": 1,
+  "exclusions": [
+    ".git and local VCS metadata",
+    "build and tool/dependency caches",
+    "ephemeral Flutter native integration env files",
+    "docs/phase-a-full.diff (intermediate patch artifact)",
+    "secrets and local .env files"
+  ],
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 507,
+      "sha256": "641e55dc47a9214b757534d62e8af0bf6687dfe02b44f81d13f632a9de682cff"
+    },
+    {
+      "path": ".flutter-plugins-dependencies",
+      "size": 2838,
+      "sha256": "841edb6f8f7bf9d39183aaa18ce3b81fa9c6ff77b5a5b9eb9f8052efcebdb369"
+    },
+    {
+      "path": ".github/workflows/flutter-ci.yml",
+      "size": 377,
+      "sha256": "46756eba3f2c249d8a7634c65bd62ac8acb16d07cd4333c5f02ff053e110488b"
+    },
+    {
+      "path": ".gitignore",
+      "size": 143,
+      "sha256": "db4e6582f7c3c69cd8383af4aed8597ae0f85c9bab5236775cb0b8975875a1e3"
+    },
+    {
+      "path": ".metadata",
+      "size": 1706,
+      "sha256": "6758889f236bcc90bacb97607157535295a56105b7d6f85bca64ecad1b5a47ef"
+    },
+    {
+      "path": "DEPLOYMENT_QUICKSTART.md",
+      "size": 602,
+      "sha256": "290ce2fb2677e3193b18ee30bbeac94c202b32cf8dcb0797b8982cfdee55616b"
+    },
+    {
+      "path": "README.md",
+      "size": 3395,
+      "sha256": "a0d76c662d62d693dcd6d054736f9b14ba7835a585afedbe46d7d782b8761bcc"
+    },
+    {
+      "path": "README_WINDOWS_AR.md",
+      "size": 4281,
+      "sha256": "83ad4f20096044007ae955d53e9e00cefc31b755a23632a9a950df1d5fecc803"
+    },
+    {
+      "path": "README_WINDOWS_EN.md",
+      "size": 4146,
+      "sha256": "5ca35a953489db47abd23f28930b73c378d1b1b4805951077a9070308335fbb4"
+    },
+    {
+      "path": "START_SCREW.bat",
+      "size": 326,
+      "sha256": "f6045b1f3c17c786bd790bf257e05ddca012de15fb3f9f47aadd07aa13e56629"
+    },
+    {
+      "path": "STOP_SCREW.bat",
+      "size": 170,
+      "sha256": "5ff9b3013f7de86f46341699478eb3cb367ffe875c345ba9a72241a53a302fd6"
+    },
+    {
+      "path": "WINDOWS_FREE_HOSTING.md",
+      "size": 4248,
+      "sha256": "f283dd25fb95a3fd90a7a748398080074f19976af3425de01c5eaf2ba7cf3fd9"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "size": 1547,
+      "sha256": "d6702eea40def1dc7143adfcf5a3fdf59b8f83ac2ca298857c502775830813a7"
+    },
+    {
+      "path": "android/.gitignore",
+      "size": 253,
+      "sha256": "b027c9de1011765c015e5819bf857c0d75bfcd0886fb01721c091159012e50f1"
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "size": 1760,
+      "sha256": "57f3d471fc164fc3f0ef300e4a89dd754f283e6b289acdbb66832dbaacbcf555"
+    },
+    {
+      "path": "android/app/src/debug/AndroidManifest.xml",
+      "size": 378,
+      "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "size": 2193,
+      "sha256": "4dfe9758b00dabb2730ffd9f4fec35adf475de08912858d417e9a4573d994236"
+    },
+    {
+      "path": "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+      "size": 1017,
+      "sha256": "3f9d85404fe353a9a0be6ffa8dfca0d6f4fa3685f4ba4d90d5676a188de28a6d"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/flexora/screw/MainActivity.kt",
+      "size": 119,
+      "sha256": "8a2de7db9e47031681b6c228f00521ae67b8cb42d2fe83b4e95a28cefd15234b"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/launch_background.xml",
+      "size": 434,
+      "sha256": "94433756fe10005ddd6fc55cc5c0b1e9f3c10b66a08ceac795ece6713d34e28a"
+    },
+    {
+      "path": "android/app/src/main/res/drawable-v21/launch_background.xml",
+      "size": 438,
+      "sha256": "7ca6d5cec2169c5a98661a119db23a6f3399c8fef2256ff04f3a642831282478"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "size": 544,
+      "sha256": "6a7c8f0d703e3682108f9662f813302236240d3f8f638bb391e32bfb96055fef"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "size": 442,
+      "sha256": "c7c0c0189145e4e32a401c61c9bdc615754b0264e7afae24e834bb81049eaf81"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "size": 721,
+      "sha256": "e14aa40904929bf313fded22cf7e7ffcbf1d1aac4263b5ef1be8bfce650397aa"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "size": 1031,
+      "sha256": "4d470bf22d5c17d84edc5f82516d1ba8a1c09559cd761cefb792f86d9f52b540"
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "size": 1443,
+      "sha256": "3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180"
+    },
+    {
+      "path": "android/app/src/main/res/values/styles.xml",
+      "size": 996,
+      "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9"
+    },
+    {
+      "path": "android/app/src/main/res/values-night/styles.xml",
+      "size": 995,
+      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
+    },
+    {
+      "path": "android/app/src/profile/AndroidManifest.xml",
+      "size": 378,
+      "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b"
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "size": 537,
+      "sha256": "6a26dba2cb8dfba1e74f540b0d17a89d96c1301d3c3bfda14348bed257fddcba"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "size": 202,
+      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df"
+    },
+    {
+      "path": "android/gradle.properties",
+      "size": 300,
+      "sha256": "0f82b18017fba6bb5ce3aa4b2d1a00c9382fc8aae7b1d9326e44b18abd66d80b"
+    },
+    {
+      "path": "android/local.properties",
+      "size": 49,
+      "sha256": "2ae18b6cd5310d18ad1c94206611f91310de6653eb691463406d985656849529"
+    },
+    {
+      "path": "android/settings.gradle.kts",
+      "size": 771,
+      "sha256": "fd28aa10f4f4f4d8adb544e83b8c7c80b27fb4425044f951f6a5434d01d0b8bb"
+    },
+    {
+      "path": "assets/brand/screw_crest.jpg",
+      "size": 55712,
+      "sha256": "bde98bf61992c76bf3c0dc848cd98e77b034228c3bee4d97799020f6c6e6c40d"
+    },
+    {
+      "path": "assets/brand/screw_stitch_logo.png",
+      "size": 1507303,
+      "sha256": "71669247c7498104a95cdf6cfa32288b992adf02cc911818efe4f39e9b1d4802"
+    },
+    {
+      "path": "assets/cards/card_back_premium.png",
+      "size": 54075,
+      "sha256": "cf8b04bf62ca681a0171955b4c4a774d4010db22494598f8fd83c2d474549d5d"
+    },
+    {
+      "path": "assets/fonts/Cairo.ttf",
+      "size": 599548,
+      "sha256": "667c987182391c91f4e57a2f455b1794fb5e3ee6ca4ef3383e86bb690fa9c964"
+    },
+    {
+      "path": "assets/fonts/Inter.ttf",
+      "size": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "path": "assets/fonts/OFL-Cairo.txt",
+      "size": 4379,
+      "sha256": "aa2b13bf0770c59a7fb7a3b793a7df5162c9cb5ad540ec81b0c0c1385946845d"
+    },
+    {
+      "path": "assets/fonts/OFL-Inter.txt",
+      "size": 4376,
+      "sha256": "5dd548d31a85f756e01d63e00d7faf1e324103ed3e9102fcbbabf2cc2db6dd39"
+    },
+    {
+      "path": "assets/fonts/OFL-PlayfairDisplay.txt",
+      "size": 4448,
+      "sha256": "0bb2b43ffd21233963b5d0c0eb6f1abffa776ec53c56131b5818708f2730ffd6"
+    },
+    {
+      "path": "assets/fonts/PlayfairDisplay.ttf",
+      "size": 300724,
+      "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+    },
+    {
+      "path": "backend/DEPLOYMENT.md",
+      "size": 3050,
+      "sha256": "663b1eebe0311b9f8cd343989035c5e37423242053589b10aebd3b220f051610"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "size": 496,
+      "sha256": "cd23bd628ce7fc44c50718d366f4b8c7e795ac4445118378c1ca693f9e6c71d7"
+    },
+    {
+      "path": "backend/bin/server.dart",
+      "size": 1497,
+      "sha256": "32dd19eb63d9ae4c61d7c7e6e0855514e95930c79dff18313ee3c7302bd95632"
+    },
+    {
+      "path": "backend/lib/screw_server.dart",
+      "size": 45130,
+      "sha256": "737b31ce16cf0019f81291710bfbae6b4337f5f1884d7c3cfbce67537babca90"
+    },
+    {
+      "path": "backend/test/basra_sync_test.dart",
+      "size": 5197,
+      "sha256": "3090f8ffc4d862166bf6d9bb07399f88ab7e5f98da5acbc8b03d99cd4026f315"
+    },
+    {
+      "path": "backend/test/server_integration_test.dart",
+      "size": 29506,
+      "sha256": "7d017bd1d0ebe33da84917144ba9ddb84e57019dd1639235b6926d54d6df9c2d"
+    },
+    {
+      "path": "design_reference/app_icon_1024_1024/screen.jpeg",
+      "size": 1507304,
+      "sha256": "dc25a22b11abd2089bb24799b5b02e6a4c2fd27f252ca5bb73a85ebc2bf6303f"
+    },
+    {
+      "path": "design_reference/home_screw_en/code.html",
+      "size": 15676,
+      "sha256": "02df78d082e0e3a812c30bfbedb2f6f7f4918de8de1dc508a960d17d711cbfda"
+    },
+    {
+      "path": "design_reference/screw_design_system.md",
+      "size": 7579,
+      "sha256": "954a088e101555bd44b04f0d2ed4b7784b7356cbfaac52a4447dc53b15d5524f"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/SOURCE.md",
+      "size": 1152,
+      "sha256": "eb75cad49d8f82d4d6c77aa1e8c29548438b89c0968ab6acb834c2e61cab9448"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/card_back_premium/code.html",
+      "size": 22367,
+      "sha256": "202e58ea5fac8e16a3808663a4d30a8c6502743818585c12125c93a8c2fdb91f"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/game_table_ar/code.html",
+      "size": 37626,
+      "sha256": "6204aead9e40527ffef52f7ba07711c6610571124e455deac7b92c5d15184b1b"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/game_table_power_states/code.html",
+      "size": 29955,
+      "sha256": "7eb0295d409ec3f99b9c77421a125431147adf13c4daabacff7e7fa3b22947ad"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/game_table_screw_en/code.html",
+      "size": 38781,
+      "sha256": "995ae8fe2745ce31e277445af77a4b236e6d797384ca607a23a4eb8038a8ee64"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/home_screw_en/code.html",
+      "size": 15676,
+      "sha256": "02df78d082e0e3a812c30bfbedb2f6f7f4918de8de1dc508a960d17d711cbfda"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/playing_card_system_sheet/code.html",
+      "size": 42220,
+      "sha256": "0982c30efdc6617edaf10c73a822daab501141c4fffa61747c316c9561a480bb"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/rules_card_reference_screw/code.html",
+      "size": 14807,
+      "sha256": "7deb80adfa35b03f184bf2a05714dd919fa6775c5dfde4a3816a8cd8c1e36a90"
+    },
+    {
+      "path": "design_reference/stitch_latest_0afff706/screw_design_system.md",
+      "size": 7600,
+      "sha256": "cd5baa349eb1101525f21534853d91780e2a59f93bb0a80058b7650e35c06e83"
+    },
+    {
+      "path": "docs/OAUTH_SETUP.md",
+      "size": 2028,
+      "sha256": "95624b55a4a5d33454cfeaa18df51d425490b53a53489bcce35394aeebd7f063"
+    },
+    {
+      "path": "docs/STEP_1_ENGINE.md",
+      "size": 1312,
+      "sha256": "0148f491928f76b9a5e5b9486ff51c23c59ae7c04ae6d854e3d53f60ad2fec9f"
+    },
+    {
+      "path": "docs/STEP_2_REFERENCE_MAP.md",
+      "size": 3267,
+      "sha256": "88572e77758a28fcb8f09b7aaa177caf700cd645cddd629cfe062d5e658eb40e"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "size": 1449,
+      "sha256": "9fbe65fff0e70d440c1f9a9f2edff00d1c7f6c7a982d2bfbfddeff8b5f723e29"
+    },
+    {
+      "path": "docs/gameplay-audit.md",
+      "size": 5199,
+      "sha256": "d643da405ee4019ad6ce7958ba9e24393a3f9477576f8e510a0d5ec2a481d3d4"
+    },
+    {
+      "path": "docs/phase-a-status.md",
+      "size": 7569,
+      "sha256": "840e9ea147bd088517490cd3d8e03c7542993a5a03563dc5c07519ffced3b490"
+    },
+    {
+      "path": "ios/.gitignore",
+      "size": 569,
+      "sha256": "37380775aeb2499662b7aca80f4ac4c95ae827c3ba2bfa179aa3e9af4812c623"
+    },
+    {
+      "path": "ios/Flutter/AppFrameworkInfo.plist",
+      "size": 720,
+      "sha256": "da12038f9b2688a8a26160fea2609fa8fcb11421448c109f09c0f573efe7698d"
+    },
+    {
+      "path": "ios/Flutter/Debug.xcconfig",
+      "size": 30,
+      "sha256": "a82d7765b37116ee4821d2cd1d65942febf8032353757ffb0826eabde785b4a6"
+    },
+    {
+      "path": "ios/Flutter/Generated.xcconfig",
+      "size": 637,
+      "sha256": "ecd1ac4aa2f16fa81eed27a853a463fe575e1893ccd542771cb4a867acefc1dd"
+    },
+    {
+      "path": "ios/Flutter/Release.xcconfig",
+      "size": 30,
+      "sha256": "a82d7765b37116ee4821d2cd1d65942febf8032353757ffb0826eabde785b4a6"
+    },
+    {
+      "path": "ios/Flutter/ephemeral/.swift_pm.lock",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift",
+      "size": 596,
+      "sha256": "c59649b8eb9e7f78fbf8dc7f9254012fad2cbb594b19cc83640a5afc59e40e20"
+    },
+    {
+      "path": "ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Sources/FlutterGeneratedPluginSwiftPackage/FlutterGeneratedPluginSwiftPackage.swift",
+      "size": 38,
+      "sha256": "8518fb048c29925943b03de7f45c9d5232c0b46d2cc97d36f83ff501e1ffb9ba"
+    },
+    {
+      "path": "ios/Flutter/ephemeral/flutter_lldb_helper.py",
+      "size": 1276,
+      "sha256": "05cfe3977fdee593efad2049a4f62d374e55c69cedc8aabeee5566b37acb8384"
+    },
+    {
+      "path": "ios/Flutter/ephemeral/flutter_lldbinit",
+      "size": 108,
+      "sha256": "eaec5f5268e3a5024d9703046f4097701107d574d0de7a2d8d81f0bf4644a333"
+    },
+    {
+      "path": "ios/Flutter/flutter_export_environment.sh",
+      "size": 676,
+      "sha256": "2d86e9de081e62cd78d4c6482c37753f1eeb2512e096a0b599b517f86855393a"
+    },
+    {
+      "path": "ios/Runner/AppDelegate.swift",
+      "size": 539,
+      "sha256": "451c6d9ba0a2b3ff43092ea349c60fa79a91f1158b915eb29dbdd357cb95d7b8"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "size": 2519,
+      "sha256": "3b1e214f466ffedff74baa5598ad5c4421130eea6bc8d57b8fe23435e8280ae4"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "size": 10932,
+      "sha256": "7770183009e914112de7d8ef1d235a6a30c5834424858e0d2f8253f6b8d31926"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png",
+      "size": 295,
+      "sha256": "cab10a0d391ec5bc09ef50ce49e8ad401cee7ef03707ec0923a222c5c2b3d212"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png",
+      "size": 406,
+      "sha256": "b9ad02cf6576a04d1b6806ac02a2431481b448dd0c2e505ce25842d1f7c4730b"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png",
+      "size": 450,
+      "sha256": "c6e6d3b215ae744a9c391f4c4d44157eff5e739d6ad6c39f9bfa5df66dddd267"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png",
+      "size": 282,
+      "sha256": "5dee24dc104ac76dc162e42ae0beb163d426bf365562ee28ba7b3ad368559a60"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png",
+      "size": 462,
+      "sha256": "a9b21eb6f4271385655a8771f76e29eef8c1107d7879cbcfc567e6619d1f716a"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png",
+      "size": 704,
+      "sha256": "e677d701ffe4af7bc2935098d6b3984cc9ab7ace573e6900955a5535b12410cf"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png",
+      "size": 406,
+      "sha256": "b9ad02cf6576a04d1b6806ac02a2431481b448dd0c2e505ce25842d1f7c4730b"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png",
+      "size": 586,
+      "sha256": "7c61c42fc7b657d9cf314d32a4ec458f0647c3aaf360be1b9377857266ec2499"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png",
+      "size": 862,
+      "sha256": "19be171481dc71a0b2803ebcd01dd8b0c5fd5778dee34c0a3cabc948c225f24e"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png",
+      "size": 862,
+      "sha256": "19be171481dc71a0b2803ebcd01dd8b0c5fd5778dee34c0a3cabc948c225f24e"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png",
+      "size": 1674,
+      "sha256": "4209a49e44a92ec40a327d3455eb1b1c153ee83d75de1c2be0a12ab18b2ff9de"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png",
+      "size": 762,
+      "sha256": "836c918cb613249eba0483a6b02fa3df3c1c0a89a315ee4d3b88509b83c7ab73"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png",
+      "size": 1226,
+      "sha256": "41c7d42f6e61f8fe7f30b1ffa2256aecbc9682be06d18c4a3062043e1a2e547c"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
+      "size": 1418,
+      "sha256": "5d7e5bdf01b93802bc973345b3a78c038907147625035952a08a115a563b7f81"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json",
+      "size": 391,
+      "sha256": "ccc7950fd5f5b82067c85f667940a9d59189151460761ece8098ca78daa19469"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png",
+      "size": 68,
+      "sha256": "93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png",
+      "size": 68,
+      "sha256": "93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png",
+      "size": 68,
+      "sha256": "93ae7d494fad0fb30cbf3ae746a39c4bc7a0f8bbf87fbb587a3f3c01f3c5ce20"
+    },
+    {
+      "path": "ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md",
+      "size": 336,
+      "sha256": "a985b626c4f7546a8ba392d135e9226c3547c8e2b46895f5f2bdf40d7b14ef9f"
+    },
+    {
+      "path": "ios/Runner/Base.lproj/LaunchScreen.storyboard",
+      "size": 2377,
+      "sha256": "857e61203b3deafb05766d8fcda898b86a7cb6f3d5e385ecc9926c4d698215e9"
+    },
+    {
+      "path": "ios/Runner/Base.lproj/Main.storyboard",
+      "size": 1605,
+      "sha256": "fd367b6c43006d61b730f674970dd48b9f662c8f2264e52ffc1558102a2c9f2d"
+    },
+    {
+      "path": "ios/Runner/GeneratedPluginRegistrant.h",
+      "size": 378,
+      "sha256": "a5f88cc6415d2e639d2cb549348b84e02a7fdd0261603b0063abef6fa11f075a"
+    },
+    {
+      "path": "ios/Runner/GeneratedPluginRegistrant.m",
+      "size": 529,
+      "sha256": "dd6f3d4015210b4a1112cd3a1e798b2ce3c1d4e260336edb8bd0ec2a24368244"
+    },
+    {
+      "path": "ios/Runner/Info.plist",
+      "size": 2208,
+      "sha256": "4d9210b9b221071a59531cf12efcad2e05f4e985faf0d698d0c0deb31a675c10"
+    },
+    {
+      "path": "ios/Runner/Runner-Bridging-Header.h",
+      "size": 38,
+      "sha256": "1a8d11d01d1cc92c650c9c9ed35299240052d4683a15a719a2315ef44185e074"
+    },
+    {
+      "path": "ios/Runner/SceneDelegate.swift",
+      "size": 76,
+      "sha256": "add68b905971dedfcc0d0b5b7118030de5925ba8c081ad9815463699e3a444ad"
+    },
+    {
+      "path": "ios/Runner.xcodeproj/project.pbxproj",
+      "size": 25719,
+      "sha256": "59e5acf14768f10b2945643e6be33cf872e837e3938fe576b893fe81ac749c64"
+    },
+    {
+      "path": "ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "size": 135,
+      "sha256": "7f3b00b5c3fdb45242d7b87e1e5c4e25d1fa8129a16c94295ecc4e8ea2235c5f"
+    },
+    {
+      "path": "ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "size": 238,
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542"
+    },
+    {
+      "path": "ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+      "size": 226,
+      "sha256": "11b247bc6796892d67c9a821d18604db4dd6a880981b34f38460b9866e6b247f"
+    },
+    {
+      "path": "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+      "size": 4717,
+      "sha256": "9fbce429f56243561dd437a527136c9f9ed77165e3b271b923faf236cfcd0484"
+    },
+    {
+      "path": "ios/Runner.xcworkspace/contents.xcworkspacedata",
+      "size": 152,
+      "sha256": "46c3c9702ff7c5584e11c954d943cfb6e07fb26e3fbd072ddbc0f388aa352de1"
+    },
+    {
+      "path": "ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "size": 238,
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542"
+    },
+    {
+      "path": "ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+      "size": 226,
+      "sha256": "11b247bc6796892d67c9a821d18604db4dd6a880981b34f38460b9866e6b247f"
+    },
+    {
+      "path": "ios/RunnerTests/RunnerTests.swift",
+      "size": 289,
+      "sha256": "20ccd1344c37c289e1ab6ab48f271134f7ba0cd8df0ae1f53add895323d72384"
+    },
+    {
+      "path": "l10n.yaml",
+      "size": 128,
+      "sha256": "12075930933da32663a71cd46c49dcad1f68d64e3c0807618d6d5e32aec1e763"
+    },
+    {
+      "path": "lib/config/deck.dart",
+      "size": 5241,
+      "sha256": "535a9e1cf7ce4e196bcd9316c7e906b6f041fd9b0e54ce59b5eb5155c387a36b"
+    },
+    {
+      "path": "lib/config/powers.dart",
+      "size": 577,
+      "sha256": "4aea4b5804f7ed8a1877275bbc4f45305a606f5c17d700719db8e00b62a9a521"
+    },
+    {
+      "path": "lib/config/rules.dart",
+      "size": 344,
+      "sha256": "bb187e3914f002e06cc9e8cefa7c54de4c7bd27179d2187cc634e37c12929436"
+    },
+    {
+      "path": "lib/engine/game_engine.dart",
+      "size": 16126,
+      "sha256": "310a93bb70d791f9d701499cd45670306f336c9342da14a11e011452ae7ba7bc"
+    },
+    {
+      "path": "lib/engine/match_engine.dart",
+      "size": 3051,
+      "sha256": "08b47f244d68c4ef017a74382d340d094e311fa3c93d93dc90a755c4d5aae1b9"
+    },
+    {
+      "path": "lib/engine/player_view.dart",
+      "size": 728,
+      "sha256": "1f85e258304e334a643fd7103351d21b2c7ad3ee5fddf842731ffa3fea8655ad"
+    },
+    {
+      "path": "lib/features/game/game_screens.dart",
+      "size": 56822,
+      "sha256": "e1ef4ae93a27e564801a7ae2077258bb4f9b271da7a496f3c5888aad6cb88c26"
+    },
+    {
+      "path": "lib/features/game/game_session_controller.dart",
+      "size": 32757,
+      "sha256": "2cd68ff51f09d430ecd0cb328683c37d13fc3356dbafba395ced80d38afc2253"
+    },
+    {
+      "path": "lib/features/online/online_client.dart",
+      "size": 7727,
+      "sha256": "85a2a014061bdbe5ec419906a68837d322358e4172fe09dccd31280aeb15b665"
+    },
+    {
+      "path": "lib/features/online/online_screens.dart",
+      "size": 57085,
+      "sha256": "ed9d1dfc929b824ff08fa2e8e9ae8c7187609c40e470cb055e8e3047486c67e6"
+    },
+    {
+      "path": "lib/features/step2/screw_screens.dart",
+      "size": 55143,
+      "sha256": "4f2cf433e71f55393e6b0a41075cb8c7f1b3eb414a1fc3d4d99cd4c9614c4a8a"
+    },
+    {
+      "path": "lib/l10n/app_ar.arb",
+      "size": 6590,
+      "sha256": "189cf1f5fef08f4b1b182b63662d582a8f1df22fdccb002c1e27afa50b56903e"
+    },
+    {
+      "path": "lib/l10n/app_en.arb",
+      "size": 4857,
+      "sha256": "0529968b7793ccce54fb3264ba2d88bcc0cab4e133dfe833bb904ad2e5e78a7b"
+    },
+    {
+      "path": "lib/l10n/app_localizations.dart",
+      "size": 25491,
+      "sha256": "296501e3bcf25563a3bb63c7fb686b301ec07d44a1f56b8c6a488748107053c0"
+    },
+    {
+      "path": "lib/l10n/app_localizations_ar.dart",
+      "size": 10805,
+      "sha256": "c9da88c96cead5624f98c8bc9881e342fc8ddecaf7262159452b8f1566dd8c9e"
+    },
+    {
+      "path": "lib/l10n/app_localizations_en.dart",
+      "size": 9079,
+      "sha256": "e9999efa640cad0a66c0992ff604cfd1e6fc9a1c1baa8cf07ee36da6155f0a15"
+    },
+    {
+      "path": "lib/main.dart",
+      "size": 5146,
+      "sha256": "0b93d590e2d3cb8eb98759f9efdef41091b9f27c452f6f75ca4d54ce58bac215"
+    },
+    {
+      "path": "linux/.gitignore",
+      "size": 18,
+      "sha256": "5ded4f1a9d10d34bf6ee5beb0711d88ee2ef07b0f07ace9ed77935a246e8eb82"
+    },
+    {
+      "path": "linux/CMakeLists.txt",
+      "size": 4754,
+      "sha256": "6bf685136496b2f95cce23428c05222e3ea22d4ca8ffd38d13cdb44399c7e91e"
+    },
+    {
+      "path": "linux/flutter/CMakeLists.txt",
+      "size": 2815,
+      "sha256": "787189e2623313cfee590a0b553338eb9fc68b3af922ddd77c5d39c75f989aeb"
+    },
+    {
+      "path": "linux/flutter/generated_plugin_registrant.cc",
+      "size": 161,
+      "sha256": "7861b227b10a10cc1d7643f82a246b7db35b503f2d9ff1d3c906136e6c260dce"
+    },
+    {
+      "path": "linux/flutter/generated_plugin_registrant.h",
+      "size": 303,
+      "sha256": "00f93bb5b1faefdede8f6065df327522900fb0b8efee86bacf424fd947ed14bb"
+    },
+    {
+      "path": "linux/flutter/generated_plugins.cmake",
+      "size": 745,
+      "sha256": "e03f251c12778bd5a5d1ae831ce0c8d057bcd94d239a1e4e0f7222075fa0bec7"
+    },
+    {
+      "path": "linux/runner/CMakeLists.txt",
+      "size": 974,
+      "sha256": "8cdcfd911e770fd7d511c97c7bce6559486a815352a47c953f7ef632e236d2cc"
+    },
+    {
+      "path": "linux/runner/main.cc",
+      "size": 180,
+      "sha256": "ea23f7cdf74091d63bba29ef60486370b766157b848f0cfe62bd8b1c1695a0c1"
+    },
+    {
+      "path": "linux/runner/my_application.cc",
+      "size": 4825,
+      "sha256": "1c294e0563066544ebebac625130585ec2ebb103bceb083fd892d3b267b9ace9"
+    },
+    {
+      "path": "linux/runner/my_application.h",
+      "size": 451,
+      "sha256": "a4218d7ac0db8a9a6716daf216b2d4fc6bdc7ac647e3183078b2c962ebdfcf70"
+    },
+    {
+      "path": "macos/.gitignore",
+      "size": 89,
+      "sha256": "ffec1a0bbd70547186b82ad4e49089bafab2de309b89de97c776d70debb179fa"
+    },
+    {
+      "path": "macos/Flutter/Flutter-Debug.xcconfig",
+      "size": 48,
+      "sha256": "62290ad8e938bf410206d8c7e131262696b58a6df110d39faf3399396ffe61b1"
+    },
+    {
+      "path": "macos/Flutter/Flutter-Release.xcconfig",
+      "size": 48,
+      "sha256": "62290ad8e938bf410206d8c7e131262696b58a6df110d39faf3399396ffe61b1"
+    },
+    {
+      "path": "macos/Flutter/GeneratedPluginRegistrant.swift",
+      "size": 283,
+      "sha256": "95b0a078d21a1709aa51def9a10d848d861026575344309f6361c835f58325d9"
+    },
+    {
+      "path": "macos/Flutter/ephemeral/.swift_pm.lock",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "macos/Flutter/ephemeral/Flutter-Generated.xcconfig",
+      "size": 532,
+      "sha256": "334199f447000473717e3221f06fc1d783ab261766f2699d07164245f744792d"
+    },
+    {
+      "path": "macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift",
+      "size": 598,
+      "sha256": "51d5d94b4415f40265616421beb55537492f11794acdb2e2e082002dc2823ec2"
+    },
+    {
+      "path": "macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Sources/FlutterGeneratedPluginSwiftPackage/FlutterGeneratedPluginSwiftPackage.swift",
+      "size": 38,
+      "sha256": "8518fb048c29925943b03de7f45c9d5232c0b46d2cc97d36f83ff501e1ffb9ba"
+    },
+    {
+      "path": "macos/Flutter/ephemeral/flutter_export_environment.sh",
+      "size": 640,
+      "sha256": "57280280a526039adaa56a278d1574baaf84797d1527d76437a6087ce5faa2ac"
+    },
+    {
+      "path": "macos/Runner/AppDelegate.swift",
+      "size": 311,
+      "sha256": "ce9dbe45a57c59e85519da50a26c471615b9c8cdd85a8f4a39d2e480e62a4af4"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "size": 1291,
+      "sha256": "bc6ba8105ca69651aeeb77358851590de295dca04681a1d58c0f449641c242f3"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+      "size": 102994,
+      "sha256": "6232e5815af17e25e0268b2fec7aea9e068cc92ec709e9605c2b31df4ff2a313"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png",
+      "size": 5680,
+      "sha256": "15591f03f31313af6fd644ed0512106cc04365130b8b73244f1cfa6dddfb4400"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png",
+      "size": 520,
+      "sha256": "cc6928b5adfc00dbf526192e2705dd9af641cdf20ab4c6c7ca7cd4936dca59f0"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png",
+      "size": 14142,
+      "sha256": "416efd77cde932d42ef34168da24dd428a495b1f4f34bbbd125a18d2add186a2"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png",
+      "size": 1066,
+      "sha256": "ae8c4458e41f1e28b1e851ed87d3268d4a0351ceea427fa2a84cc94ddfb6d4c5"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png",
+      "size": 36406,
+      "sha256": "0a91c6c1bf242e54ee179e34629e9ef3e8a6d286c0fce01e302280a8be9277e6"
+    },
+    {
+      "path": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png",
+      "size": 2218,
+      "sha256": "6ad229623498e5f1277800db3ab7cb11faf85eb2569e1213f7d8e55003c07b42"
+    },
+    {
+      "path": "macos/Runner/Base.lproj/MainMenu.xib",
+      "size": 23729,
+      "sha256": "be9e9ef8469d3262370e0f0b855ed163cbf9c8362c59e330b2ffe63b86fa42f4"
+    },
+    {
+      "path": "macos/Runner/Configs/AppInfo.xcconfig",
+      "size": 597,
+      "sha256": "7ee2130ce346912d964963b43bfc1fc0e45979a1e15bc558b360f5f8b974c169"
+    },
+    {
+      "path": "macos/Runner/Configs/Debug.xcconfig",
+      "size": 77,
+      "sha256": "8067d533ef6593760baad9a9855a786a7a77470fcc3f0925ec04fe43bc1ac4b0"
+    },
+    {
+      "path": "macos/Runner/Configs/Release.xcconfig",
+      "size": 79,
+      "sha256": "7a6a4b4d973a23052fa0a0388dd261e32d311d7b66ba1bfc3b914b361808ac61"
+    },
+    {
+      "path": "macos/Runner/Configs/Warnings.xcconfig",
+      "size": 580,
+      "sha256": "0e341a392b16ad302d12890aa3dac9257a6c10ece685437604259a85341645a3"
+    },
+    {
+      "path": "macos/Runner/DebugProfile.entitlements",
+      "size": 348,
+      "sha256": "ebaab2b9992173de422c33e1fbab7f6e31acaa2213956097ac8cefd894a91ac8"
+    },
+    {
+      "path": "macos/Runner/Info.plist",
+      "size": 1060,
+      "sha256": "f253e89c512b3a9a81bc5cdd7a14bf932470f835f261654a808ea4549cd94aad"
+    },
+    {
+      "path": "macos/Runner/MainFlutterWindow.swift",
+      "size": 388,
+      "sha256": "65c9613c11bcedfa51416b16c975d8ba6ff12b405fc19d60db8755d92e86d9fe"
+    },
+    {
+      "path": "macos/Runner/Release.entitlements",
+      "size": 240,
+      "sha256": "b746c74b201e6af4e0864fbd1f4f629f96156a7ec4b7208bc995d0a5089bb592"
+    },
+    {
+      "path": "macos/Runner.xcodeproj/project.pbxproj",
+      "size": 27815,
+      "sha256": "13c0f5efdb38227017cfaffc638800455609bb3477ad486c87500a27f83a4ff0"
+    },
+    {
+      "path": "macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "size": 238,
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542"
+    },
+    {
+      "path": "macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+      "size": 4555,
+      "sha256": "b4276a298b02b36c07ce736d80decca4547eb21eb4e268dde11274e2bcec3b64"
+    },
+    {
+      "path": "macos/Runner.xcworkspace/contents.xcworkspacedata",
+      "size": 152,
+      "sha256": "46c3c9702ff7c5584e11c954d943cfb6e07fb26e3fbd072ddbc0f388aa352de1"
+    },
+    {
+      "path": "macos/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "size": 238,
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542"
+    },
+    {
+      "path": "macos/RunnerTests/RunnerTests.swift",
+      "size": 294,
+      "sha256": "1e2b7c3af100d967677ad2b2d17283d67905efaa60bfa7435e4a111812a0229f"
+    },
+    {
+      "path": "pubspec.lock",
+      "size": 14370,
+      "sha256": "80603aab9874baf8063bb49d9db6a41b70ecfd5dd96f39f0e13a8f889614c1cf"
+    },
+    {
+      "path": "pubspec.yaml",
+      "size": 774,
+      "sha256": "53b3c8f7fc9d3f07773cdbedf16ad0a2586eba280970cc4775c5af5f049888c6"
+    },
+    {
+      "path": "test/action_parity_matrix.md",
+      "size": 2697,
+      "sha256": "1d78daeda4736b4d673f0a98be52ed7b0e24c02704e443197d8512f35a0d102e"
+    },
+    {
+      "path": "test/additions_test.dart",
+      "size": 3039,
+      "sha256": "c55ca57564126eeb9d3257db7ea0e1fe956ff51d58d835d39ec69bbefe9ad67a"
+    },
+    {
+      "path": "test/engine_test.dart",
+      "size": 12941,
+      "sha256": "e6e88c2f1f5730e7537d2bbd9e8a5d1e297e1f8f91bdbe7eb2782531b4b8c78c"
+    },
+    {
+      "path": "test/game_session_flow_test.dart",
+      "size": 7595,
+      "sha256": "3f1bb077a120b22da01b47723e4b855c367897ed1c8780d7e22fc0d9b02b6926"
+    },
+    {
+      "path": "test/game_table_interaction_test.dart",
+      "size": 3051,
+      "sha256": "40cc5978852264d81b0746504caff6928e4731ae5e2210efd66f69c79f89c1f7"
+    },
+    {
+      "path": "test/session_timer_test.dart",
+      "size": 2786,
+      "sha256": "036a2d34326c2d019456afcb9867b148b55028ba370333d54ead30e35687ab27"
+    },
+    {
+      "path": "test/step2_ui_test.dart",
+      "size": 3089,
+      "sha256": "35b76e852155f19fd87ee293f75ecaba7a9d564ac9c5d56b6b8aa13d7ab3b571"
+    },
+    {
+      "path": "tools/windows/Publish-ScrewPages.ps1",
+      "size": 237,
+      "sha256": "40ddf1784844a807da2cdd5f2558158b540cd4ae995224ef47f5057c913f2092"
+    },
+    {
+      "path": "tools/windows/Start-Screw.ps1",
+      "size": 9241,
+      "sha256": "cde8e3dcd2183521a543a25aac3123f250f8b3cef0c5e4032c03eb6b253046cc"
+    },
+    {
+      "path": "tools/windows/Start-ScrewBackend.ps1",
+      "size": 1278,
+      "sha256": "c55ba1fb983005d930bcaac149e2f80a34acd509eba06969565fd1221e04229e"
+    },
+    {
+      "path": "tools/windows/Start-ScrewTunnel.ps1",
+      "size": 607,
+      "sha256": "fd014024d8aedb5de138f0b19a5eb9c3e82c9712d40c57be922307ad6432fb04"
+    },
+    {
+      "path": "tools/windows/Stop-Screw.ps1",
+      "size": 2567,
+      "sha256": "18f9d29b76ee73f90361533e1f66a8d5587ab13d1282a446eaf44e175ebdc38b"
+    },
+    {
+      "path": "web/favicon.png",
+      "size": 10775,
+      "sha256": "eee8f3bef2fc8cf0a4fd72657f653dcbdeb117a8216c02be6963bebff04b90c9"
+    },
+    {
+      "path": "web/icons/Icon-192.png",
+      "size": 66055,
+      "sha256": "1e8d7dbc98ae18251382102f24efc53e0891a2fbd1c1199fbd550737e5e90254"
+    },
+    {
+      "path": "web/icons/Icon-512.png",
+      "size": 412766,
+      "sha256": "8063ac80206caab5cf2472d4892389af2aad9673ad915129af888c26fd887dc8"
+    },
+    {
+      "path": "web/icons/Icon-maskable-192.png",
+      "size": 66055,
+      "sha256": "5e71080295739682c615a590d6ea5d275dbde776c7f28c45fd274e1310adfed2"
+    },
+    {
+      "path": "web/icons/Icon-maskable-512.png",
+      "size": 412766,
+      "sha256": "ab3115cdf6c6394c84ba0e42782838d987b3a48b6e3cda8892b59061dbb81765"
+    },
+    {
+      "path": "web/index.html",
+      "size": 2269,
+      "sha256": "3145de5e21b5ee845214ef0bb0560e9f6341f90ea8e245d3dc85df2565da3862"
+    },
+    {
+      "path": "web/manifest.json",
+      "size": 916,
+      "sha256": "27d80ea3eb414d4ff508d2767671edb5374a63e47e2435b4f65a0caeed156e50"
+    },
+    {
+      "path": "windows/.gitignore",
+      "size": 291,
+      "sha256": "96345475f1a3c66bd32d28178fba151ab1506b35b1f7857b8f7651863093ea11"
+    },
+    {
+      "path": "windows/CMakeLists.txt",
+      "size": 4149,
+      "sha256": "621afe5c93a8bed89d888b2ddfb1af83173497fbf3eeabd4384af41e7e1929b9"
+    },
+    {
+      "path": "windows/flutter/CMakeLists.txt",
+      "size": 3742,
+      "sha256": "1fe418971b6f41bb35ceb3d64113a835f3f6f171ecaa707bf232492b57a588d6"
+    },
+    {
+      "path": "windows/flutter/generated_plugin_registrant.cc",
+      "size": 164,
+      "sha256": "82e02567f2faf5e732dc92a2fb0d01104f7ba8c48973f8cfd41a860b4fac3f3b"
+    },
+    {
+      "path": "windows/flutter/generated_plugin_registrant.h",
+      "size": 302,
+      "sha256": "dbc11635d7b1ba1887adf40df5b83d634e9c3ab0bee34510c71528bb4d73602a"
+    },
+    {
+      "path": "windows/flutter/generated_plugins.cmake",
+      "size": 749,
+      "sha256": "3f02c11f2d7c72d742dd5b3871def3dc815f3ab70615d4a3293e15e7b45eb0e7"
+    },
+    {
+      "path": "windows/runner/CMakeLists.txt",
+      "size": 1796,
+      "sha256": "34119ec122e36940235ef4bc245fcfb43b6960ed443e28af1a8d833a81209b9e"
+    },
+    {
+      "path": "windows/runner/Runner.rc",
+      "size": 3017,
+      "sha256": "2f5528f1383663d7de3616a4e5b132fa994c0705c56ae2390cadbeab188cc1c1"
+    },
+    {
+      "path": "windows/runner/flutter_window.cpp",
+      "size": 2122,
+      "sha256": "dd185884c0b5301d400b58f12ebb36b1c8b326531597e531b40e44a6eeb0e943"
+    },
+    {
+      "path": "windows/runner/flutter_window.h",
+      "size": 928,
+      "sha256": "38e0fcd3a0b83895852ec295cb70d90179c0dcd40d58f065eb5232a4ecd84898"
+    },
+    {
+      "path": "windows/runner/main.cpp",
+      "size": 1258,
+      "sha256": "59c3a82b7f68c38fa1db73848588be4a3ca6ee6c2ba6b4ff670f4506494fe37e"
+    },
+    {
+      "path": "windows/runner/resource.h",
+      "size": 432,
+      "sha256": "1fa98588b04561590ba1cf0521ab86a9db4a878312f21c9d5861d965ddd8d1ae"
+    },
+    {
+      "path": "windows/runner/resources/app_icon.ico",
+      "size": 33772,
+      "sha256": "c098d3fc85cacff98b8e69811b48e9f0d852fcee278132d794411d978869cbf8"
+    },
+    {
+      "path": "windows/runner/runner.exe.manifest",
+      "size": 602,
+      "sha256": "825d243e9fa1542619909c1b72d09b3ed7c1f3b225bb8367c125835e5dc3f8aa"
+    },
+    {
+      "path": "windows/runner/utils.cpp",
+      "size": 2168,
+      "sha256": "6c2c87106b4b29d534c7edcafb3b7f7b9079caa3cdafa7e56671ad2adf5a2543"
+    },
+    {
+      "path": "windows/runner/utils.h",
+      "size": 672,
+      "sha256": "95a7f7dddb832997cefa937a96f89472332277e75734a5de553610760b744b03"
+    },
+    {
+      "path": "windows/runner/win32_window.cpp",
+      "size": 8534,
+      "sha256": "9065f31ccf746cf8b390121f958f9e959033af864aed779597066625ed56bc36"
+    },
+    {
+      "path": "windows/runner/win32_window.h",
+      "size": 3522,
+      "sha256": "7dd03746b19dcf3542829b2f6e8ed40a2714ce5f2cb3b0e23f0118a2fcf62d62"
+    }
+  ]
+}
