@@ -32,7 +32,7 @@ actually verified here:
 
 - All 28 Dart files (26 at handoff + 2 new test files) parse cleanly with a
   tree-sitter Dart grammar (syntax only, no type checking).
-- Every relative/`package:screw/` import resolves; all 147 l10n keys are
+- Every relative/`package:screw/` import resolves; all 186 l10n keys are
   present and identical across `app_en.arb`, `app_ar.arb` and the three
   generated `app_localizations*.dart` files (member sets and parameterized
   signatures verified programmatically); every `l.<key>` used in code exists.
