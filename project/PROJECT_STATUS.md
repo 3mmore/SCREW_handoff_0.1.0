@@ -125,6 +125,42 @@ Reported by the maintainer from their Windows machine (Flutter SDK present):
   wrapped in `FittedBox(scaleDown)`); a maintainer rerun is pending to
   confirm 51/51. No test, dependency, or rule was changed.
 
+## Stitch assets + KAAB/mobile milestone (follow-up commit, pending Windows rerun)
+
+- Integrated the `stitch_luxury_card_game_ui_kit` repository (a ZIP of
+  Stitch exports) into `project/assets/cards/png/`: 18 individual card
+  fronts + the universal burgundy/gold card back (560x800 PNGs), mapped
+  centrally in `lib/config/deck.dart` (`cardArtAsset`/`cardArtFor`).
+  Local `_FaceCard` and online `_OnlineCard` now render the Stitch image
+  whenever the kit supplies that identity; the drawn face remains only as
+  fallback. The old `assets/cards/card_back_premium.png` was deleted and
+  all four card-back load sites (local back/deck/hand, online cards,
+  Step-2 preview) now use the single `assets/cards/png/card_back.png`.
+- **Missing asset:** the kit contains no خُد (khud) front, so khud cards
+  keep the drawn fallback face; everything else uses supplied art. The
+  kit inventory doc also mentions 600x840 SVGs, but the ZIP contained
+  PNGs only.
+- **KAAB DAYR fix:** selections now accumulate visibly
+  (`kaabInspectedCards` in the controller; inspected own cards stay
+  face-up, opponent inspections stay marked, progress hint shows
+  "Inspected X of Y" in EN/AR, online mirrors the same markers/progress).
+  Previously only the latest pick stayed visible, so KAAB DAYR looked
+  one-card-only even though the count logic required two. New controller
+  tests cover own-two and every-player accumulation.
+- **Responsive sizing:** opponent, pile, and own-hand cards scale with
+  phone width (clamped); own cards fill the width up to 76px instead of
+  one fixed size; existing scale-down guards retained for narrow screens.
+- **Activity history:** the local event strip is tappable and opens the
+  full public event history; the online game header gains a history
+  button fed by server-broadcast events. Public seat/action info only.
+- **Animation:** selection border/glow now animates (`AnimatedContainer`
+  in `_BackCard`); draw pile gained the flip transition the discard pile
+  already had. Existing sound cues (deal/draw/discard/reveal/transfer/
+  round) are reused; the kit supplied no audio.
+- Not executed in the sandbox (no Flutter/Dart SDK): maintainer rerun on
+  Windows still owes `flutter analyze`, full `flutter test` (now 53
+  tests), and a Web release build.
+
 ## Previously recorded verification (2026-12-09 handoff workspace)
 
 Preserved for history; these results belong to the earlier workspace that

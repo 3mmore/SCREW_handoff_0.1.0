@@ -24,7 +24,7 @@ flutter:
   generate: true
   assets:
     - assets/brand/screw_crest.jpg
-    - assets/cards/card_back_premium.png
+    - assets/cards/png/
     - assets/audio/
   fonts:
     - family: Inter

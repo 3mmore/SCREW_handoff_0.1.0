@@ -575,4 +575,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String friendCodeLabel(String code) => 'Friend code ${code}';
 
+  @override
+  String kaabProgress(int done, int required) => 'Inspected ${done} of ${required}';
+
+  @override
+  String get activityTitle => 'Game activity';
+
 }

@@ -1243,6 +1243,22 @@ abstract class AppLocalizations {
   /// **Parameters:**
   /// * `code`: The player's friend code
   String friendCodeLabel(String code);
+
+  /// No description provided for @kaabProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspected {done} of {required}'**
+  ///
+  /// **Parameters:**
+  /// * `done`: Cards inspected so far in KAAB DAYR
+  /// * `required`: Total inspections KAAB DAYR requires
+  String kaabProgress(int done, int required);
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game activity'**
+  String get activityTitle;
 }
 
 class _AppLocalizationsDelegate

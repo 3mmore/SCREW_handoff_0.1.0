@@ -574,4 +574,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String friendCodeLabel(String code) => 'رمز الصديق ${code}';
 
+  @override
+  String kaabProgress(int done, int required) => 'فحصت ${done} من ${required}';
+
+  @override
+  String get activityTitle => 'نشاط اللعبة';
+
 }

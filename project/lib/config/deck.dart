@@ -171,3 +171,47 @@ List<GameCard> get deck => List.unmodifiable([
             emblem: Emblem.none,
             commandName: 'lookAndSwap'),
     ]);
+
+/// Maps a card identity to its Stitch front artwork under
+/// `assets/cards/png/` (560x800 PNGs from the luxury card-game kit).
+/// Returns null when the kit supplies no individual front for the identity
+/// (khud, wild, penalty, unknown values); callers then fall back to the
+/// drawn face for that card only. Numerals 7/8 are the peek cards and
+/// 9/10 the spy cards, matching [powerFor].
+String? cardArtAsset(String kind, int value, String? commandName) {
+  return switch (kind) {
+    'numeral' => switch (value) {
+        1 => 'assets/cards/png/number_1.png',
+        2 => 'assets/cards/png/number_2.png',
+        3 => 'assets/cards/png/number_3.png',
+        4 => 'assets/cards/png/number_4.png',
+        5 => 'assets/cards/png/number_5.png',
+        6 => 'assets/cards/png/number_6.png',
+        7 => 'assets/cards/png/peek_7.png',
+        8 => 'assets/cards/png/peek_8.png',
+        9 => 'assets/cards/png/spy_9.png',
+        10 => 'assets/cards/png/spy_10.png',
+        _ => null,
+      },
+    'minusOne' => 'assets/cards/png/score_minus_1.png',
+    'screwDriver' => 'assets/cards/png/screw_driver_0.png',
+    'plusTwenty' => 'assets/cards/png/score_plus_20.png',
+    'redScrew' => 'assets/cards/png/red_screw_25.png',
+    'command' => switch (commandName) {
+        'takeAndGive' => 'assets/cards/png/take_and_give.png',
+        'kaabDayr' => 'assets/cards/png/kaab_dayr.png',
+        'basra' => 'assets/cards/png/basra.png',
+        'lookAndSwap' => 'assets/cards/png/look_and_swap.png',
+        // khud: no individual Stitch front was supplied in the kit.
+        _ => null,
+      },
+    _ => null,
+  };
+}
+
+/// [cardArtAsset] for a typed [GameCard] (local engine/controller cards).
+String? cardArtFor(GameCard card) =>
+    cardArtAsset(card.kind.name, card.value, card.commandName);
+
+/// The one universal card back used by every screen/widget in the app.
+const String kCardBackAsset = 'assets/cards/png/card_back.png';

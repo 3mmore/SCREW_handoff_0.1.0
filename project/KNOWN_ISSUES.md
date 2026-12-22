@@ -3,7 +3,16 @@
 Updated 2026-12-21 (see `PROJECT_STATUS.md` for the full verification
 boundary of that sandbox run).
 
-1. **Native Stitch card-face integration is incomplete.** `playing_card_system_sheet/code.html` includes inline numbered, command, and special card-face examples, SVG and CSS; the source is available to port. There are no separately exported face files. The current Flutter widget faces are not verified pixel-identical. Port the supplied design faithfully; request original SVG/transparent PNG layers and licensing guidance only if the HTML is insufficient. No replacement art was invented.
+1. **Stitch card fronts integrated, with one missing identity.** The
+   supplied `stitch_luxury_card_game_ui_kit` ZIP contained individual
+   560x800 PNG fronts for every identity except **خُد (khud)** — khud
+   cards therefore still use the drawn fallback face (reported, not
+   invented). The kit also contains no SVG files despite its inventory
+   doc mentioning `600x840` SVGs; PNGs are the supplied source. The
+   universal card back (`assets/cards/png/card_back.png`) replaced the
+   old premium back everywhere; the old file was removed. To complete
+   khud, supply its individual front export and add one line to
+   `cardArtAsset` in `lib/config/deck.dart`.
 2. **Android SDK absent in sandbox.** `flutter build apk` cannot run here (no SDK, no Java). The ready-made root CI workflow (`docs/github-actions-root-ci.yml`, copy to `.github/workflows/ci.yml`) builds a debug APK on GitHub-hosted runners; a *release* APK still needs signing configuration.
 3. **Root CI workflow blocked by GitHub App permission.** Pushing `.github/workflows/ci.yml` is rejected because the connected Arena GitHub App lacks `workflows` permission. Reconnect GitHub with workflows permission (or push the file with another credential), then copy `docs/github-actions-root-ci.yml` to `.github/workflows/ci.yml`. Until then the executable baseline relies on a machine with Flutter + network access to pub.dev/storage.googleapis.com.
 4. **Web build nuance (unchanged).** Plain `flutter build web --release` was previously observed to stall during Wasm dry-run compilation. The diagnostic `flutter build web --release --no-wasm-dry-run` passed in the earlier workspace. Wasm compilation remains unverified; do not spend another long run on it without a diagnostic plan.

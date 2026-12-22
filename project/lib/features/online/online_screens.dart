@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../audio/screw_audio.dart';
+import '../../config/deck.dart';
 import '../../l10n/app_localizations.dart';
 import '../step2/screw_screens.dart'
     show
@@ -663,6 +664,60 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
   List<dynamic> get players => (r['players'] as List? ?? const []);
   List<dynamic> get opponents => (r['opponents'] as List? ?? const []);
 
+  /// Public activity history from server-broadcast events (seat + action
+  /// only; never card identities or private reveals).
+  void _showOnlineHistory(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final events = (r['events'] as List? ?? const []).cast<Map>();
+    final people = players;
+    String seatName(int seat) => seat >= 0 && seat < people.length
+        ? (people[seat]['name']?.toString() ?? '')
+        : '';
+    String actionText(String action) => switch (action) {
+          'draw' => l.eventDraw,
+          'take_discard' => l.eventTakeDiscard,
+          'discard' => l.eventDiscard,
+          'swap' => l.eventSwap,
+          'screw' => l.eventScrew,
+          'round' => l.eventRound,
+          _ => l.eventPower,
+        };
+    showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: screwNavy,
+        builder: (sheetContext) => SafeArea(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(l.activityTitle,
+                      style: const TextStyle(
+                          color: screwGold,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700))),
+              Flexible(
+                  child: events.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(l.empty,
+                              style: const TextStyle(color: screwIvory)))
+                      : ListView(shrinkWrap: true, children: [
+                          for (final e in events)
+                            ListTile(
+                                dense: true,
+                                leading: const Icon(Icons.circle,
+                                    size: 8, color: screwGold),
+                                title: Text(
+                                    seatName((e['seat'] as num?)?.toInt() ?? -1),
+                                    style: const TextStyle(color: screwIvory)),
+                                subtitle: Text(
+                                    actionText(e['action']?.toString() ?? ''),
+                                    style:
+                                        const TextStyle(color: screwMuted)))
+                        ])),
+              const SizedBox(height: 10),
+            ])));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (status == 'round_results' || status == 'match_results')
@@ -685,6 +740,10 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                             (r['rounds'] as int?) ?? 0),
                         style: const TextStyle(color: screwMuted)),
                     const SizedBox(width: 10),
+                    IconButton(
+                        tooltip: l.activityTitle,
+                        onPressed: () => _showOnlineHistory(context),
+                        icon: const Icon(Icons.history, color: screwGold)),
                     IconButton(
                         tooltip: l.soundEffects,
                         onPressed: () => _showOnlineSoundSettings(context),
@@ -892,7 +951,10 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                       ? 'اختار كارتين من الأربعة وشوفهم سرًا، وبعدها افتكر مكانهم.'
                       : 'Choose exactly two cards to inspect privately. Remember their positions.'),
             if (status.startsWith('power_') && myTurn)
-              _Notice(text: _powerPrompt(status, _isArabic)),
+              _Notice(
+                  text: status == 'power_kaab_dayr'
+                      ? '${_powerPrompt(status, _isArabic)} · ${AppLocalizations.of(context)!.kaabProgress(kaabInspectedSlots.length, r['kaabMode'] == 'ownTwo' ? 2 : players.length)}'
+                      : _powerPrompt(status, _isArabic)),
             if (status == 'power_look_decision' && myTurn)
               _Notice(
                   text: _isArabic
@@ -937,7 +999,10 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                             width: cardWidth,
                             height: cardHeight,
                             selected: handSelection == slot ||
-                                selected.contains(slot),
+                                selected.contains(slot) ||
+                                (status == 'power_kaab_dayr' &&
+                                    kaabInspectedSlots
+                                        .contains(mySeat * 100 + slot)),
                           ),
                         ),
                         if (privateCard != null &&
@@ -1133,7 +1198,9 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                           data: _temporaryCardAt(seat, i),
                           back: _temporaryCardAt(seat, i) == null,
                           width: compact ? 16 : 22,
-                          height: compact ? 23 : 31),
+                          height: compact ? 23 : 31,
+                          selected:
+                              kaabInspectedSlots.contains(seat * 100 + i)),
                     ),
                   ),
                 ),
@@ -1420,7 +1487,7 @@ class _OnlineCard extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(6),
-          child: Image.asset('assets/cards/card_back_premium.png',
+          child: Image.asset('assets/cards/png/card_back.png',
               fit: BoxFit.fill,
               errorBuilder: (_, __, ___) => Container(
                     color: const Color(0xFF450F1C),
@@ -1469,7 +1536,7 @@ class _OnlineCard extends StatelessWidget {
       'basra' => 'BASRA',
       _ => ''
     };
-    return Container(
+    final drawnFace = Container(
         width: width,
         height: height,
         margin: const EdgeInsets.all(1),
@@ -1516,6 +1583,29 @@ class _OnlineCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                         fontSize: 9)))
         ]));
+    // Stitch fronts are authoritative when supplied for this identity;
+    // the drawn face remains only as fallback (e.g. khud).
+    final art = cardArtAsset(kind ?? '',
+        (data!['value'] as num?)?.toInt() ?? 0,
+        data!['commandName']?.toString());
+    if (art == null) return drawnFace;
+    return Container(
+        width: width,
+        height: height,
+        margin: const EdgeInsets.all(1),
+        decoration: BoxDecoration(
+            color: cardIvory,
+            border: Border.all(
+                color: selected ? const Color(0xFFFFB547) : screwGold,
+                width: selected ? 2 : 1),
+            borderRadius: BorderRadius.circular(7)),
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Image.asset(art,
+                width: width,
+                height: height,
+                fit: BoxFit.fill,
+                errorBuilder: (_, __, ___) => drawnFace)));
   }
 }
 

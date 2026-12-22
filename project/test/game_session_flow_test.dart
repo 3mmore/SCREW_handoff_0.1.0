@@ -28,6 +28,20 @@ Future<void> startHumanTurn(GameSessionController session) async {
   await Future<void>.delayed(const Duration(milliseconds: 1));
 }
 
+Future<GameSessionController> sessionWithDrawnKaab({int players = 4}) async {
+  for (var seed = 0; seed < 500; seed++) {
+    final candidate = newBots(seed: seed, players: players);
+    await startHumanTurn(candidate);
+    if (powerFor(candidate.game.drawPile.last) == Power.kaabDayr) {
+      candidate.drawFromPile();
+      candidate.discardDrawnCard();
+      return candidate;
+    }
+    candidate.dispose();
+  }
+  fail('find a deterministic seed drawing KAAB DAYR');
+}
+
 void main() {
   test('initial peek requires exactly two cards and hidden faces flip back',
       () async {
@@ -242,6 +256,41 @@ void main() {
     s.swapDrawnInto(0);
     expect(s.phase, SessionPhase.passCover);
     expect(s.coverTargetPlayer, s.game.currentPlayer);
+    s.dispose();
+  });
+
+  test('KAAB DAYR own-two selections accumulate visibly until resolve',
+      () async {
+    final s = await sessionWithDrawnKaab();
+    s.selectKaabDayrMode(KaabDayrMode.ownTwo);
+    expect(s.kaabRequiredCount, 2);
+    s.chooseKaabDayrCard(0, 0);
+    // Regression: the first pick must stay visible/marked after the next
+    // pick -- selections accumulate instead of only the latest card showing.
+    expect(s.phase, SessionPhase.powerKaabDayr);
+    expect(s.kaabInspectedCount, 1);
+    expect(s.visibleOwnSlots, contains(0));
+    expect(s.kaabInspectedCards, contains((0, 0)));
+    s.chooseKaabDayrCard(0, 1);
+    expect(s.kaabInspectedCards, isEmpty);
+    expect(s.phase, isNot(SessionPhase.powerKaabDayr));
+    s.dispose();
+  });
+
+  test('KAAB DAYR every-player inspections accumulate across players',
+      () async {
+    final s = await sessionWithDrawnKaab();
+    s.selectKaabDayrMode(KaabDayrMode.everyPlayer);
+    expect(s.kaabRequiredCount, 4);
+    s.chooseKaabDayrCard(0, 0);
+    s.chooseKaabDayrCard(1, 0);
+    expect(s.kaabInspectedCount, 2);
+    expect(s.kaabInspectedCards, containsAll(<(int, int)>[(0, 0), (1, 0)]));
+    expect(s.phase, SessionPhase.powerKaabDayr);
+    s.chooseKaabDayrCard(2, 0);
+    s.chooseKaabDayrCard(3, 0);
+    expect(s.kaabInspectedCards, isEmpty);
+    expect(s.phase, isNot(SessionPhase.powerKaabDayr));
     s.dispose();
   });
 }

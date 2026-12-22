@@ -1200,7 +1200,7 @@ class _CardBack extends StatelessWidget {
               ]),
           child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset('assets/cards/card_back_premium.png',
+              child: Image.asset('assets/cards/png/card_back.png',
                   fit: BoxFit.fill, filterQuality: FilterQuality.medium))));
 }
 

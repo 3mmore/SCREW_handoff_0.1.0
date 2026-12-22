@@ -262,45 +262,59 @@ class _TableLayout extends StatelessWidget {
     final top = opponents.isNotEmpty ? opponents[0] : null;
     final left = opponents.length > 1 ? opponents[1] : null;
     final right = opponents.length > 2 ? opponents[2] : null;
-    return LayoutBuilder(
-        builder: (context, box) => Stack(children: [
-              if (top != null)
-                Positioned(
-                    top: 2,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                        child: _OpponentSeat(session: session, player: top))),
-              if (left != null)
-                PositionedDirectional(
-                    start: 0,
-                    top: box.maxHeight * .35,
-                    child: _OpponentSeat(
-                        session: session, player: left, side: true)),
-              if (right != null)
-                PositionedDirectional(
-                    end: 0,
-                    top: box.maxHeight * .35,
-                    child: _OpponentSeat(
-                        session: session, player: right, side: true)),
-              Positioned.fill(
-                  child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                          top: top == null ? 0 : 92,
-                          start: left == null ? 5 : 64,
-                          end: right == null ? 5 : 64,
-                          bottom: 8),
-                      child: Center(child: _Piles(session: session)))),
-            ]));
+    return LayoutBuilder(builder: (context, box) {
+      // Card sizes grow with the phone width (capped) so hands stay large
+      // and readable on modern phones instead of fixed small sizes, while
+      // narrow phones keep the previous compact layout via the clamp floor.
+      final scale = (box.maxWidth / 320).clamp(.85, 1.3).toDouble();
+      return Stack(children: [
+        if (top != null)
+          Positioned(
+              top: 2,
+              left: 0,
+              right: 0,
+              child: Center(
+                  child: _OpponentSeat(
+                      session: session, player: top, cardScale: scale))),
+        if (left != null)
+          PositionedDirectional(
+              start: 0,
+              top: box.maxHeight * .35,
+              child: _OpponentSeat(
+                  session: session, player: left, side: true, cardScale: scale)),
+        if (right != null)
+          PositionedDirectional(
+              end: 0,
+              top: box.maxHeight * .35,
+              child: _OpponentSeat(
+                  session: session,
+                  player: right,
+                  side: true,
+                  cardScale: scale)),
+        Positioned.fill(
+            child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                    top: top == null ? 0 : 92,
+                    start: left == null ? 5 : 64,
+                    end: right == null ? 5 : 64,
+                    bottom: 8),
+                child: Center(
+                    child: _Piles(session: session, cardScale: scale)))),
+      ]);
+    });
   }
 }
 
 class _OpponentSeat extends StatelessWidget {
   const _OpponentSeat(
-      {required this.session, required this.player, this.side = false});
+      {required this.session,
+      required this.player,
+      this.side = false,
+      this.cardScale = 1});
   final GameSessionController session;
   final int player;
   final bool side;
+  final double cardScale;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -313,17 +327,19 @@ class _OpponentSeat extends StatelessWidget {
             child: GestureDetector(
                 onTap: () => _tap(context, i),
                 child: _BackCard(
-                    width: side ? 25 : 37,
-                    height: side ? 34 : 52,
-                    selected: session.firstBlindTarget?.$1 == player &&
-                        session.firstBlindTarget?.$2 == i,
+                    width: side ? 25 * cardScale : 37 * cardScale,
+                    height: side ? 34 * cardScale : 52 * cardScale,
+                    selected:
+                        session.kaabInspectedCards.contains((player, i)) ||
+                            (session.firstBlindTarget?.$1 == player &&
+                                session.firstBlindTarget?.$2 == i),
                     child: session.selectedOpponent == player &&
                             session.selectedOpponentSlot == i &&
                             session.privateRevealCard != null
                         ? _FaceCard(
                             card: session.privateRevealCard!,
-                            width: side ? 23 : 35,
-                            height: side ? 32 : 50)
+                            width: side ? 23 * cardScale : 35 * cardScale,
+                            height: side ? 32 * cardScale : 50 * cardScale)
                         : null))));
     return RepaintBoundary(
         child: Container(
@@ -385,8 +401,9 @@ class _OpponentSeat extends StatelessWidget {
 }
 
 class _Piles extends StatelessWidget {
-  const _Piles({required this.session});
+  const _Piles({required this.session, this.cardScale = 1});
   final GameSessionController session;
+  final double cardScale;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -426,18 +443,19 @@ class _Piles extends StatelessWidget {
                   onTap: canDraw ? () => _draw(context) : null,
                   child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 260),
+                      transitionBuilder: _flipCard,
                       switchInCurve: Curves.easeOutCubic,
                       switchOutCurve: Curves.easeInCubic,
                       child: pending == null
                           ? const _CardBack(
                               key: ValueKey('draw-pile-back'),
-                              width: 56,
-                              height: 79)
+                              width: 56 * cardScale,
+                              height: 79 * cardScale)
                           : _FaceCard(
                               key: ValueKey('pending-${pending.id}'),
                               card: pending,
-                              width: 56,
-                              height: 79,
+                              width: 56 * cardScale,
+                              height: 79 * cardScale,
                               glow: true))),
               const SizedBox(height: 4),
               Text(
@@ -456,14 +474,14 @@ class _Piles extends StatelessWidget {
                       child: session.game.topDiscard == null
                           ? const _CardBack(
                               key: ValueKey('empty-discard'),
-                              width: 56,
-                              height: 79)
+                              width: 56 * cardScale,
+                              height: 79 * cardScale)
                           : _FaceCard(
                               key: ValueKey(
                                   'discard-${session.game.topDiscard!.id}'),
                               card: session.game.topDiscard!,
-                              width: 56,
-                              height: 79))),
+                              width: 56 * cardScale,
+                              height: 79 * cardScale))),
               const SizedBox(height: 4),
               Text(l.discard,
                   style: const TextStyle(color: screwMuted, fontSize: 8))
@@ -515,7 +533,17 @@ class _PlayerHand extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final owner = session.handOwner;
     final hand = session.game.hands[owner];
-    return Column(mainAxisSize: MainAxisSize.min, children: [
+    return LayoutBuilder(builder: (context, box) {
+      final count = hand.length;
+      // Own cards fill the available phone width (capped at a comfortable
+      // maximum) instead of one fixed size for every device; the
+      // FittedBox below still scales longer hands down instead of
+      // overflowing.
+      final cardW = count == 0
+          ? 56.0
+          : ((box.maxWidth - count * 10) / count).clamp(44.0, 76.0).toDouble();
+      final cardH = cardW * 79 / 56;
+      return Column(mainAxisSize: MainAxisSize.min, children: [
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         CircleAvatar(
             radius: 9,
@@ -548,9 +576,10 @@ class _PlayerHand extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => _tap(context, i),
                 child: _BackCard(
-                    width: 56,
-                    height: 79,
-                    selected: session.selectedPeekSlots.contains(i) ||
+                    width: cardW,
+                    height: cardH,
+                    selected: session.kaabInspectedCards.contains((owner, i)) ||
+                        session.selectedPeekSlots.contains(i) ||
                         session.selectedBasraSlot == i ||
                         (session.firstBlindTarget?.$1 == owner &&
                             session.firstBlindTarget?.$2 == i),
@@ -561,16 +590,17 @@ class _PlayerHand extends StatelessWidget {
                           ? _FaceCard(
                               key: ValueKey('face-${hand[i].id}'),
                               card: hand[i],
-                              width: 54,
-                              height: 77)
+                              width: cardW - 2,
+                              height: cardH - 2)
                           : const _CardBack(
                               key: ValueKey('hidden-card'),
-                              width: 54,
-                              height: 77),
+                              width: cardW - 2,
+                              height: cardH - 2),
                     )),
               )),
           ])),
-    ]);
+      ]);
+    });
   }
 
   void _tap(BuildContext context, int slot) {
@@ -689,7 +719,10 @@ class _ActionBar extends StatelessWidget {
     ].contains(p))
       return Row(children: [
         Expanded(
-            child: Text(_powerHint(l, p),
+            child: Text(
+                p == SessionPhase.powerKaabDayr
+                    ? '${l.powerHintKaabDayr} · ${l.kaabProgress(session.kaabInspectedCount, session.kaabRequiredCount)}'
+                    : _powerHint(l, p),
                 style: const TextStyle(color: screwGoldLight, fontSize: 9))),
         if (p != SessionPhase.powerLookDecision &&
             p != SessionPhase.powerKaabDayr &&
@@ -779,7 +812,9 @@ class _EventStrip extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     return SizedBox(
         height: 20,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
+        child: InkWell(
+            onTap: () => _showActivityHistory(context, session),
+            child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final e in session.events.take(5))
             Padding(
                 padding: EdgeInsetsDirectional.only(end: 4),
@@ -795,8 +830,45 @@ class _EventStrip extends StatelessWidget {
                         '${_name(l, e.playerIndex, session.mode)} · ${_event(l, e.type)}',
                         style:
                             const TextStyle(color: screwMuted, fontSize: 8))))
-        ]));
+            ])));
   }
+}
+
+/// Full public activity history (tap the event strip). Shows only public
+/// events already broadcast to every player: who acted and what they did.
+void _showActivityHistory(BuildContext context, GameSessionController session) {
+  final l = AppLocalizations.of(context)!;
+  showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: screwNavy,
+      builder: (sheetContext) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(l.activityTitle,
+                    style: const TextStyle(
+                        color: screwGold,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700))),
+            Flexible(
+                child: session.events.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(l.empty,
+                            style: const TextStyle(color: screwIvory)))
+                    : ListView(shrinkWrap: true, children: [
+                        for (final e in session.events.reversed)
+                          ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.circle,
+                                  size: 8, color: screwGold),
+                              title: Text(_name(l, e.playerIndex, session.mode),
+                                  style: const TextStyle(color: screwIvory)),
+                              subtitle: Text(_event(l, e.type),
+                                  style: const TextStyle(color: screwMuted)))
+                      ])),
+            const SizedBox(height: 10),
+          ])));
 }
 
 class _PassCover extends StatelessWidget {
@@ -1088,7 +1160,7 @@ class _FaceCard extends StatelessWidget {
       CardColor.neutral => screwNavy,
     };
     final emblem = _emblem(card);
-    return RepaintBoundary(
+    final drawnFace = RepaintBoundary(
         child: Container(
       width: width,
       height: height,
@@ -1152,8 +1224,36 @@ class _FaceCard extends StatelessWidget {
                                 fontSize: width * .15,
                                 color: col,
                                 fontWeight: FontWeight.w700)))),
-              ]))),
-    ));
+              ])))));
+    // Stitch front artwork is the visual source of truth when the kit
+    // supplies an individual image for this identity; the drawn face above
+    // remains the fallback (khud has no supplied front yet).
+    final art = cardArtFor(card);
+    if (art == null) return drawnFace;
+    return RepaintBoundary(
+        child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: glow ? const Color(0xFFFFB547) : screwGold,
+                    width: glow ? 2 : 1),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: .28),
+                      blurRadius: 5,
+                      offset: const Offset(1, 3)),
+                  if (glow)
+                    const BoxShadow(color: Color(0x66FFB547), blurRadius: 10)
+                ]),
+            child: ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: Image.asset(art,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.fill,
+                    errorBuilder: (_, __, ___) => drawnFace))));
   }
 }
 
@@ -1192,7 +1292,7 @@ class _CardBack extends StatelessWidget {
   Widget build(BuildContext context) => RepaintBoundary(
           child: ClipRRect(
         borderRadius: BorderRadius.circular(6),
-        child: Image.asset('assets/cards/card_back_premium.png',
+        child: Image.asset('assets/cards/png/card_back.png',
             width: width,
             height: height,
             fit: BoxFit.fill,
@@ -1241,7 +1341,8 @@ class _BackCard extends StatelessWidget {
   final bool selected;
   final Widget? child;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         width: width,
         height: height,
         margin: const EdgeInsets.all(1),
@@ -1256,7 +1357,7 @@ class _BackCard extends StatelessWidget {
         child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: child ??
-                Image.asset('assets/cards/card_back_premium.png',
+                Image.asset('assets/cards/png/card_back.png',
                     fit: BoxFit.fill,
                     errorBuilder: (_, __, ___) =>
                         _FallbackBack(width: width, height: height))),

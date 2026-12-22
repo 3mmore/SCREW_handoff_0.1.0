@@ -379,10 +379,23 @@ class GameSessionController extends ChangeNotifier {
   int? selectedKhudSlot;
   KaabDayrMode? selectedKaabMode;
 
+  /// Every (player, slot) inspected by the in-progress KAAB DAYR, kept for
+  /// the whole power so all selections stay visibly marked until it
+  /// resolves. (Previously only the latest pick stayed visible, so KAAB
+  /// DAYR looked like it allowed only one card.)
+  final Set<(int, int)> kaabInspectedCards = {};
+
+  int get kaabInspectedCount => selectedKaabMode == KaabDayrMode.ownTwo
+      ? _kaabSeenSlots.length
+      : _kaabSeenPlayers.length;
+  int get kaabRequiredCount =>
+      selectedKaabMode == KaabDayrMode.ownTwo ? 2 : totalPlayers;
+
   void selectKaabDayrMode(KaabDayrMode mode) {
     _ensurePhase(SessionPhase.powerKaabMode);
     game.startKaabDayr(mode);
     selectedKaabMode = mode;
+    kaabInspectedCards.clear();
     _kaabSeenSlots.clear();
     _kaabSeenPlayers.clear();
     phase = SessionPhase.powerKaabDayr;
@@ -409,14 +422,12 @@ class GameSessionController extends ChangeNotifier {
       }
     }
     final card = game.kaabDayrPeek(player, slot);
-    visibleOwnSlots.clear();
-    selectedOpponent = null;
-    selectedOpponentSlot = null;
+    kaabInspectedCards.add((player, slot));
     if (player == currentPlayer) {
       _known[player][slot] = card;
-      visibleOwnSlots
-        ..clear()
-        ..add(slot);
+      // Selections accumulate: earlier inspected own cards stay face-up
+      // until KAAB DAYR resolves at the required count.
+      visibleOwnSlots.add(slot);
       _kaabSeenSlots.add(slot);
       _kaabSeenPlayers.add(player);
     } else {
@@ -431,6 +442,7 @@ class GameSessionController extends ChangeNotifier {
         ? _kaabSeenSlots.length
         : _kaabSeenPlayers.length;
     if (inspected == required) {
+      kaabInspectedCards.clear();
       _kaabSeenSlots.clear();
       _kaabSeenPlayers.clear();
       visibleOwnSlots.clear();
@@ -576,6 +588,7 @@ class GameSessionController extends ChangeNotifier {
     selectedOpponent = null;
     selectedOpponentSlot = null;
     firstBlindTarget = null;
+    kaabInspectedCards.clear();
     _kaabSeenSlots.clear();
     _clearLookState();
     game.skipPower();
@@ -1049,6 +1062,7 @@ class GameSessionController extends ChangeNotifier {
               slot++) {
             if (_kaabSeenSlots.contains(slot)) continue;
             _known[actor][slot] = game.kaabDayrPeek(actor, slot);
+            kaabInspectedCards.add((actor, slot));
             _kaabSeenSlots.add(slot);
           }
         } else {
@@ -1061,10 +1075,12 @@ class GameSessionController extends ChangeNotifier {
             } else {
               _botObservations[actor][player][slot] = card;
             }
+            kaabInspectedCards.add((player, slot));
             _kaabSeenPlayers.add(player);
           }
         }
         visibleOwnSlots.clear();
+        kaabInspectedCards.clear();
         selectedKaabMode = null;
         _kaabSeenSlots.clear();
         _kaabSeenPlayers.clear();
