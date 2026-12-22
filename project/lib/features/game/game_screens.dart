@@ -183,17 +183,33 @@ class _GameSessionScreenState extends State<GameSessionScreen> {
       animation: widget.session,
       builder: (context, _) {
         final s = widget.session;
-        return switch (s.phase) {
-          SessionPhase.roundResults => _RoundResults(
-              session: s,
-              onContinue: s.continueAfterRound,
-              onHome: widget.onHome),
-          SessionPhase.matchResults => _MatchResults(
-              session: s, onAgain: s.restartMatch, onHome: widget.onHome),
-          SessionPhase.passCover => _PassCover(
-              session: s, onReady: s.readyFromPassCover, onHome: widget.onHome),
-          _ => _Table(session: s, onHome: widget.onHome),
-        };
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          switchInCurve: Curves.easeOut,
+          child: switch (s.phase) {
+            SessionPhase.roundResults => KeyedSubtree(
+                key: const ValueKey('phase-results'),
+                child: _RoundResults(
+                    session: s,
+                    onContinue: s.continueAfterRound,
+                    onHome: widget.onHome)),
+            SessionPhase.matchResults => KeyedSubtree(
+                key: const ValueKey('phase-match'),
+                child: _MatchResults(
+                    session: s,
+                    onAgain: s.restartMatch,
+                    onHome: widget.onHome)),
+            SessionPhase.passCover => KeyedSubtree(
+                key: const ValueKey('phase-pass'),
+                child: _PassCover(
+                    session: s,
+                    onReady: s.readyFromPassCover,
+                    onHome: widget.onHome)),
+            _ => KeyedSubtree(
+                key: const ValueKey('phase-table'),
+                child: _Table(session: s, onHome: widget.onHome)),
+          },
+        );
       });
 }
 
@@ -266,7 +282,11 @@ class _TableLayout extends StatelessWidget {
       // Card sizes grow with the phone width (capped) so hands stay large
       // and readable on modern phones instead of fixed small sizes, while
       // narrow phones keep the previous compact layout via the clamp floor.
-      final scale = (box.maxWidth / 320).clamp(.85, 1.3).toDouble();
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final widthScale = (box.maxWidth / 320).clamp(.85, 1.3).toDouble();
+      // Landscape/short screens also shrink cards so seats never collide.
+      final heightScale = (box.maxHeight / 340).clamp(.7, 1.3).toDouble();
+      final scale = widthScale < heightScale ? widthScale : heightScale;
       return Stack(children: [
         if (top != null)
           Positioned(
@@ -275,13 +295,21 @@ class _TableLayout extends StatelessWidget {
               right: 0,
               child: Center(
                   child: _OpponentSeat(
-                      session: session, player: top, cardScale: scale))),
+                      session: session,
+                      player: top,
+                      cardScale: scale,
+                      seatTurns: 2))),
         if (left != null)
           PositionedDirectional(
               start: 0,
               top: box.maxHeight * .35,
               child: _OpponentSeat(
-                  session: session, player: left, side: true, cardScale: scale)),
+                  session: session,
+                  player: left,
+                  side: true,
+                  cardScale: scale,
+                  // Card tops point toward the table center from this seat.
+                  seatTurns: rtl ? 3 : 1)),
         if (right != null)
           PositionedDirectional(
               end: 0,
@@ -290,7 +318,8 @@ class _TableLayout extends StatelessWidget {
                   session: session,
                   player: right,
                   side: true,
-                  cardScale: scale)),
+                  cardScale: scale,
+                  seatTurns: rtl ? 1 : 3)),
         Positioned.fill(
             child: Padding(
                 padding: EdgeInsetsDirectional.only(
@@ -310,11 +339,19 @@ class _OpponentSeat extends StatelessWidget {
       {required this.session,
       required this.player,
       this.side = false,
-      this.cardScale = 1});
+      this.cardScale = 1,
+      this.seatTurns = 0});
   final GameSessionController session;
   final int player;
   final bool side;
   final double cardScale;
+
+  /// Card orientation for this seat: 0 faces the bottom player, 2 the top
+  /// player (upside-down to the viewer below), 1/3 the side players with
+  /// card tops pointing toward the table center. Applied per card (not to
+  /// the whole seat) so names/labels stay readable for the local player
+  /// while card faces/backs/touch areas orient to their owner.
+  final int seatTurns;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -326,7 +363,9 @@ class _OpponentSeat extends StatelessWidget {
                 horizontal: side ? 0 : 1, vertical: side ? 1 : 0),
             child: GestureDetector(
                 onTap: () => _tap(context, i),
-                child: _BackCard(
+                child: RotatedBox(
+                    quarterTurns: seatTurns,
+                    child: _BackCard(
                     width: side ? 25 * cardScale : 37 * cardScale,
                     height: side ? 34 * cardScale : 52 * cardScale,
                     selected:
@@ -340,9 +379,10 @@ class _OpponentSeat extends StatelessWidget {
                             card: session.privateRevealCard!,
                             width: side ? 23 * cardScale : 35 * cardScale,
                             height: side ? 32 * cardScale : 50 * cardScale)
-                        : null))));
+                        : null)))));
     return RepaintBoundary(
         child: Container(
+            key: ValueKey('seat-$player'),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             decoration: BoxDecoration(
                 color: screwNavy.withValues(alpha: .9),
@@ -400,16 +440,144 @@ class _OpponentSeat extends StatelessWidget {
   }
 }
 
-class _Piles extends StatelessWidget {
+class _Piles extends StatefulWidget {
   const _Piles({required this.session, this.cardScale = 1});
   final GameSessionController session;
   final double cardScale;
+  @override
+  State<_Piles> createState() => _PilesState();
+}
+
+class _PilesState extends State<_Piles> with SingleTickerProviderStateMixin {
+  GameSessionController get session => widget.session;
+  double get cardScale => widget.cardScale;
+
+  /// Card ids already animated, so rebuilds/replayed notifications never
+  /// duplicate a flight (presentation dedupe keyed by authoritative ids).
+  String? _drawFlightId;
+  String? _discardFlightId;
+  final List<AnimationController> _flightControllers = [];
+  final List<OverlayEntry> _flightEntries = [];
+
+  @override
+  void dispose() {
+    for (final entry in _flightEntries) {
+      entry.remove();
+    }
+    _flightEntries.clear();
+    for (final controller in _flightControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  RenderBox? _renderBoxForKey(Key key) {
+    RenderBox? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element.widget.key == key && element.renderObject is RenderBox) {
+        found = element.renderObject as RenderBox;
+      }
+      element.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    return found;
+  }
+
+  /// Flies the actual card (drawer's drawn card, or the public discard)
+  /// between two mounted table positions. Fire-and-forget presentation
+  /// only: never blocks logic/input/sync, skips silently if an endpoint
+  /// is not mounted, and reveals nothing beyond what state already shows.
+  void _flyCard(
+      {required Key fromKey, required Key toKey, required Widget card}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final from = _renderBoxForKey(fromKey);
+      final to = _renderBoxForKey(toKey);
+      if (from == null || to == null) return;
+      final fromCenter = from.localToGlobal(Offset.zero) +
+          Offset(from.size.width / 2, from.size.height / 2);
+      final toCenter = to.localToGlobal(Offset.zero) +
+          Offset(to.size.width / 2, to.size.height / 2);
+      final overlay = Overlay.of(context);
+      late OverlayEntry entry;
+      final controller = AnimationController(
+          vsync: this, duration: const Duration(milliseconds: 380));
+      _flightControllers.add(controller);
+      entry = OverlayEntry(
+          builder: (_) => AnimatedBuilder(
+              animation: controller,
+              builder: (flightContext, _) {
+                final t = Curves.easeInOut.transform(controller.value);
+                final center = Offset.lerp(fromCenter, toCenter, t)!;
+                return Positioned(
+                    key: const ValueKey('card-flight'),
+                    left: center.dx - 28,
+                    top: center.dy - 40,
+                    child: IgnorePointer(
+                        child: Opacity(
+                            opacity: .95,
+                            child: SizedBox(
+                                width: 56, height: 79, child: card))));
+              }));
+      controller.addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          _flightEntries.remove(entry);
+          _flightControllers.remove(controller);
+          controller.dispose();
+          entry.remove();
+        }
+      });
+      _flightEntries.add(entry);
+      overlay.insert(entry);
+      controller.forward();
+    });
+  }
+
+  int? _lastDiscardActor() {
+    for (final e in session.events.reversed) {
+      if (e.type == GameEventType.discard ||
+          e.type == GameEventType.swap ||
+          e.type == GameEventType.takeDiscard) {
+        return e.playerIndex;
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final canDraw =
         session.phase == SessionPhase.playing && session.isHumanTurn;
     final pending = session.pendingDrawRevealed;
+    // Real-event flights, deduped by card id: drawn card pile->hand, and
+    // discarded/swapped-out card hand->discard pile.
+    if (pending != null && pending.id != _drawFlightId) {
+      _drawFlightId = pending.id;
+      _flyCard(
+          fromKey: const ValueKey('draw-pile'),
+          toKey: const ValueKey('hand-slot-0'),
+          card: _FaceCard(card: pending, width: 56, height: 79));
+    }
+    final discardCard = session.game.topDiscard;
+    if (discardCard != null) {
+      if (_discardFlightId == null) {
+        _discardFlightId = discardCard.id;
+      } else if (discardCard.id != _discardFlightId) {
+        _discardFlightId = discardCard.id;
+        final actor = _lastDiscardActor();
+        if (actor != null) {
+          _flyCard(
+              fromKey: actor == session.handOwner
+                  ? const ValueKey('hand-slot-0')
+                  : ValueKey('seat-$actor'),
+              toKey: const ValueKey('discard-pile'),
+              card: _FaceCard(card: discardCard, width: 56, height: 79));
+        }
+      }
+    }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       if (session.phase == SessionPhase.initialPeek ||
           session.phase == SessionPhase.initialPeekReveal)
@@ -465,6 +633,7 @@ class _Piles extends StatelessWidget {
             const SizedBox(width: 9),
             Column(mainAxisSize: MainAxisSize.min, children: [
               GestureDetector(
+                  key: const ValueKey('discard-pile'),
                   onTap: canDraw && session.game.topDiscard != null
                       ? () => _takeDiscard(context)
                       : null,
@@ -572,6 +741,7 @@ class _PlayerHand extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         for (var i = 0; i < hand.length; i++)
           Padding(
+              key: ValueKey('hand-slot-$i'),
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: GestureDetector(
                 onTap: () => _tap(context, i),
@@ -1354,13 +1524,17 @@ class _BackCard extends StatelessWidget {
             boxShadow: selected
                 ? const [BoxShadow(color: Color(0x66FFB547), blurRadius: 6)]
                 : null),
-        child: ClipRRect(
+        child: AnimatedSlide(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            offset: selected ? const Offset(0, -0.06) : Offset.zero,
+            child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: child ??
                 Image.asset('assets/cards/png/card_back.png',
                     fit: BoxFit.fill,
                     errorBuilder: (_, __, ___) =>
-                        _FallbackBack(width: width, height: height))),
+                        _FallbackBack(width: width, height: height)))),
       );
 }
 

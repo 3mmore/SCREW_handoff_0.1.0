@@ -875,7 +875,9 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
               alignment: _seatAlignment(seat, count),
               child: Padding(
                 padding: const EdgeInsets.all(4),
-                child: _onlineSeat(seat, compact: count > 2),
+                child: _onlineSeat(seat,
+                    compact: count > 2,
+                    quarterTurns: _seatQuarterTurns(seat, count)),
               ),
             ),
         Positioned(
@@ -904,7 +906,17 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
             _pileTap(
               label: _isArabic ? 'الكارت المكشوف' : 'Face-up discard',
               subtitle: _isArabic ? 'اسحب للتبديل' : 'Take and exchange',
-              child: _OnlineCard(data: discard, width: 78, height: 112),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child)),
+                child: _OnlineCard(
+                    key: ValueKey('discard-${discard['id'] ?? 'empty'}'),
+                    data: discard,
+                    width: 78,
+                    height: 112),
+              ),
               enabled: status == 'playing' && myTurn && !actionPending,
               onTap: () => _send('take_discard'),
             ),
@@ -1059,6 +1071,20 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
     };
   }
 
+  /// Inward-facing card orientation per seat (mirrors the local table):
+  /// top seats 2 (upside-down to the viewer below), directional start/end
+  /// seats point their card tops toward the table center.
+  int _seatQuarterTurns(int seat, int count) {
+    final relative = (seat - mySeat + count) % count;
+    if (count == 2 || count == 3) return 2;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return switch (relative) {
+      1 => rtl ? 3 : 1,
+      2 => 2,
+      _ => rtl ? 1 : 3,
+    };
+  }
+
   Widget _pileTap(
           {required String label,
           required String subtitle,
@@ -1134,7 +1160,7 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
     return card is Map ? Map<String, dynamic>.from(card) : null;
   }
 
-  Widget _onlineSeat(int seat, {bool compact = false}) {
+  Widget _onlineSeat(int seat, {bool compact = false, int quarterTurns = 0}) {
     final person = Map<String, dynamic>.from(players[seat] as Map);
     final connected = person['connected'] == true;
     final active = seat == r['currentSeat'];
@@ -1194,13 +1220,15 @@ class _OnlineGameViewState extends State<_OnlineGameView> {
                       curve: Curves.easeOutCubic,
                       builder: (context, scale, child) =>
                           Transform.scale(scale: scale, child: child),
-                      child: _OnlineCard(
+                      child: RotatedBox(
+                          quarterTurns: quarterTurns,
+                          child: _OnlineCard(
                           data: _temporaryCardAt(seat, i),
                           back: _temporaryCardAt(seat, i) == null,
                           width: compact ? 16 : 22,
                           height: compact ? 23 : 31,
                           selected:
-                              kaabInspectedSlots.contains(seat * 100 + i)),
+                              kaabInspectedSlots.contains(seat * 100 + i))),
                     ),
                   ),
                 ),

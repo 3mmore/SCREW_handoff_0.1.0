@@ -19,6 +19,18 @@ class ScrewAudio extends ChangeNotifier {
   /// whose failure would otherwise surface as an unhandled async error.
   final AudioPlayer Function() _playerFactory;
   AudioPlayer? _player;
+  bool _unlocked = false;
+
+  /// Cached cue sources so repeated plays reuse one asset reference instead
+  /// of allocating/loading a new source per cue.
+  static const Map<String, AssetSource> _cueSources = {
+    'deal': AssetSource('audio/deal.wav'),
+    'draw': AssetSource('audio/draw.wav'),
+    'discard': AssetSource('audio/discard.wav'),
+    'reveal': AssetSource('audio/reveal.wav'),
+    'transfer': AssetSource('audio/transfer.wav'),
+    'round': AssetSource('audio/round.wav'),
+  };
   static const String _mutedKey = 'screw_audio_muted_v1';
   static const String _volumeKey = 'screw_audio_volume_v1';
   double _volume = .65;
@@ -79,6 +91,29 @@ class ScrewAudio extends ChangeNotifier {
     }
   }
 
+  /// Initialize/resume the platform player from a user gesture (pointer
+  /// down) or on app resume. iOS Safari keeps web audio suspended until a
+  /// gesture creates/resumes the audio context; calling this from the
+  /// first interaction means later cues (draw/discard/...) start unlocked.
+  /// Idempotent and never throws: audio must never interrupt gameplay.
+  Future<void> unlock() async {
+    try {
+      final player = _player ??= _playerFactory();
+      if (!_unlocked) {
+        _unlocked = true;
+        await player.resume();
+      }
+    } catch (_) {
+      // Best effort only (e.g. no plugin in tests): gameplay continues.
+    }
+  }
+
+  /// Re-resume after backgrounding (also re-arms after lifecycle resume).
+  Future<void> resume() async {
+    _unlocked = false;
+    await unlock();
+  }
+
   Future<void> play(String cue) async {
     if (muted || volume <= 0) return;
     try {
@@ -88,7 +123,8 @@ class ScrewAudio extends ChangeNotifier {
       // exercising only persistence never touch a missing plugin.
       final player = _player ??= _playerFactory();
       await player.stop();
-      await player.play(AssetSource('audio/$cue.wav'), volume: volume);
+      await player.play(_cueSources[cue] ?? AssetSource('audio/$cue.wav'),
+          volume: volume);
     } catch (_) {
       // Audio is optional: a platform/device playback failure must not affect play.
     }

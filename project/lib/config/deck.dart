@@ -215,3 +215,28 @@ String? cardArtFor(GameCard card) =>
 
 /// The one universal card back used by every screen/widget in the app.
 const String kCardBackAsset = 'assets/cards/png/card_back.png';
+
+/// Every card image the app can display, for precaching at startup so the
+/// first table render never waits on per-card asset decode. The decoded
+/// images are then reused from Flutter's image cache at full quality.
+const List<String> allCardArtAssets = [
+  kCardBackAsset,
+  'assets/cards/png/number_1.png',
+  'assets/cards/png/number_2.png',
+  'assets/cards/png/number_3.png',
+  'assets/cards/png/number_4.png',
+  'assets/cards/png/number_5.png',
+  'assets/cards/png/number_6.png',
+  'assets/cards/png/peek_7.png',
+  'assets/cards/png/peek_8.png',
+  'assets/cards/png/spy_9.png',
+  'assets/cards/png/spy_10.png',
+  'assets/cards/png/take_and_give.png',
+  'assets/cards/png/kaab_dayr.png',
+  'assets/cards/png/basra.png',
+  'assets/cards/png/look_and_swap.png',
+  'assets/cards/png/score_minus_1.png',
+  'assets/cards/png/screw_driver_0.png',
+  'assets/cards/png/score_plus_20.png',
+  'assets/cards/png/red_screw_25.png',
+];

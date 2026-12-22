@@ -161,6 +161,36 @@ Reported by the maintainer from their Windows machine (Flutter SDK present):
   Windows still owes `flutter analyze`, full `flutter test` (now 53
   tests), and a Web release build.
 
+## Mobile polish milestone: orientation, real card flights, iOS audio unlock, precache (pending Windows/iPhone rerun)
+
+- **Orientation:** opponent cards now face their seats — top seat rotated
+  180 degrees, side seats rotated so card tops point toward the center
+  (direction-aware for RTL), applied per card in local `_OpponentSeat`
+  and online `_onlineSeat` (name labels stay upright for the local
+  viewer; card faces/backs and touch areas rotate with the cards).
+  New widget tests assert seat turns at 320px with no overflow.
+- **Real card flights (local):** the drawn card animates draw-pile ->
+  hand and discarded/swapped-out cards animate hand/seat -> discard
+  pile, driven by authoritative state (pending drawn card / top discard
+  ids), deduped by card id, fire-and-forget so logic/input/sync never
+  block; entries are removed on completion or dispose. Selection lift
+  (`AnimatedSlide` in `_BackCard`), draw-pile flip, and phase
+  cross-fades for round/pass transitions added. Online keeps its
+  event-id-keyed card animations and gains a discard-pile switcher.
+- **iOS audio:** first-gesture unlock (`Listener` onPointerDown +
+  `ScrewAudio.unlock()` creating/resuming the single lazily-created
+  player), lifecycle resume re-unlock, cached cue sources. Existing
+  on/off controls retained. **Not verified on a real iPhone** — needs
+  device confirmation (Safari web-audio behavior).
+- **Performance:** all 19 card images precached after the first frame
+  (`allCardArtAssets` in `deck.dart`); full-resolution decode reused
+  from the image cache; height-aware card scaling for landscape;
+  viewport meta prevents accidental zoom, overscroll disabled on web.
+  Orientation lock relaxed to portrait + both landscapes.
+- Engine, scoring, powers, server, and protocol untouched. Executable
+  verification (analyze/test/backend/web build) still pending on the
+  maintainer's Windows machine; suite is now 55 tests.
+
 ## Previously recorded verification (2026-12-09 handoff workspace)
 
 Preserved for history; these results belong to the earlier workspace that

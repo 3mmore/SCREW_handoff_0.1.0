@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'audio/screw_audio.dart';
+import 'config/deck.dart';
 import 'features/step2/screw_screens.dart';
 import 'features/game/game_screens.dart';
 import 'features/game/game_session_controller.dart';
@@ -11,8 +14,13 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations(
-      const [DeviceOrientation.portraitUp]);
+  // Portrait-first design, but landscape phones/tablets are supported by
+  // the responsive table layout instead of being hard-locked out.
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
   // Restore persisted mute/volume before the first sound icon or cue is shown.
   await ScrewAudio.instance.ensureLoaded();
   runApp(const ScrewApp());
@@ -26,14 +34,40 @@ class ScrewApp extends StatefulWidget {
   State<ScrewApp> createState() => _ScrewAppState();
 }
 
-class _ScrewAppState extends State<ScrewApp> {
+class _ScrewAppState extends State<ScrewApp> with WidgetsBindingObserver {
   Locale _locale = const Locale('en');
   _AppStage _stage = _AppStage.splash;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadLocale();
+    // Precache every card front/back once after the first frame so the
+    // first table render decodes nothing on demand (fast iPhone load,
+    // full-resolution quality retained from Flutter's image cache).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final asset in allCardArtAssets) {
+        unawaited(precacheImage(AssetImage(asset), context)
+            .catchError((Object _) => false));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-unlock web/native audio after backgrounding (iOS Safari suspends
+    // the audio context when the tab/app is backgrounded).
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ScrewAudio.instance.resume());
+    }
   }
 
   Future<void> _loadLocale() async {
@@ -102,6 +136,14 @@ class _ScrewAppState extends State<ScrewApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
+        // First-gesture audio unlock for iOS Safari autoplay policy: any
+        // pointer down creates/resumes the player before tap cues fire.
+        builder: (context, child) => Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) =>
+                  unawaited(ScrewAudio.instance.unlock()),
+              child: child,
+            ),
         locale: _locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
