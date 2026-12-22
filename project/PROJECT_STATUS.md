@@ -109,6 +109,22 @@ auditing the handoff code against `KNOWN_ISSUES.md`/`NEXT_AGENT_HANDOFF.md`:
   power-phase backend-restart recovery with persisted action-id dedup.
   Expected Flutter suite size if all pass: 50 tests (was 39).
 
+## User Windows run at `7445ff6` (2026-12-22) — first executable run of this branch
+
+Reported by the maintainer from their Windows machine (Flutter SDK present):
+
+- `flutter pub get` — succeeded.
+- `dart run backend/test/server_integration_test.dart` — **PASS** (all
+  scenarios including the new KAAB `ownTwo`, خُد dual-client, and
+  interrupted power-phase restart recovery).
+- `flutter test` — **48 passed, 3 failed** (51 total): the audio
+  persistence test hit `MissingPluginException` from eager `AudioPlayer`
+  construction, and both 320×640 local-table tests (EN/AR) hit a
+  `RenderFlex` overflow in the piles row. All three are fixed at source
+  level in the follow-up commit (lazy/injectable audio player; piles row
+  wrapped in `FittedBox(scaleDown)`); a maintainer rerun is pending to
+  confirm 51/51. No test, dependency, or rule was changed.
+
 ## Previously recorded verification (2026-12-09 handoff workspace)
 
 Preserved for history; these results belong to the earlier workspace that

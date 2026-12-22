@@ -10,12 +10,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// [SharedPreferences] and listeners (sound icons/dialogs) rebuild through
 /// [ChangeNotifier] whenever they change.
 class ScrewAudio extends ChangeNotifier {
-  ScrewAudio._();
-  static final ScrewAudio instance = ScrewAudio._();
+  ScrewAudio._(this._playerFactory);
+  static final ScrewAudio instance = ScrewAudio._(AudioPlayer.new);
+
+  /// Creates the platform player on first audible use. Injectable so tests
+  /// (and other plugin-free environments) never trigger platform channels:
+  /// constructing [AudioPlayer] starts asynchronous platform initialization
+  /// whose failure would otherwise surface as an unhandled async error.
+  final AudioPlayer Function() _playerFactory;
+  AudioPlayer? _player;
   static const String _mutedKey = 'screw_audio_muted_v1';
   static const String _volumeKey = 'screw_audio_volume_v1';
-
-  final AudioPlayer _player = AudioPlayer();
   double _volume = .65;
   bool _muted = false;
 
@@ -77,8 +82,13 @@ class ScrewAudio extends ChangeNotifier {
   Future<void> play(String cue) async {
     if (muted || volume <= 0) return;
     try {
-      await _player.stop();
-      await _player.play(AssetSource('audio/$cue.wav'), volume: volume);
+      // Create the player lazily inside the try block: production behavior
+      // is unchanged (first cue initializes the platform player), but no
+      // platform work happens at construction/settings time, so unit tests
+      // exercising only persistence never touch a missing plugin.
+      final player = _player ??= _playerFactory();
+      await player.stop();
+      await player.play(AssetSource('audio/$cue.wav'), volume: volume);
     } catch (_) {
       // Audio is optional: a platform/device playback failure must not affect play.
     }
@@ -86,7 +96,9 @@ class ScrewAudio extends ChangeNotifier {
 
   @override
   void dispose() {
-    unawaited(_player.dispose());
+    final player = _player;
+    _player = null;
+    if (player != null) unawaited(player.dispose());
     super.dispose();
   }
 }

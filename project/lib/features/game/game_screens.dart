@@ -414,7 +414,12 @@ class _Piles extends StatelessWidget {
               color: const Color(0x44062218),
               borderRadius: BorderRadius.circular(21),
               border: Border.all(color: screwGoldDark.withValues(alpha: .45))),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
+          // Scale down instead of overflowing when the pile labels are
+          // wider than the cards on narrow screens (long Arabic labels,
+          // small phones). Wide screens keep the exact design size.
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
             Column(mainAxisSize: MainAxisSize.min, children: [
               GestureDetector(
                   key: const ValueKey('draw-pile'),
@@ -463,7 +468,7 @@ class _Piles extends StatelessWidget {
               Text(l.discard,
                   style: const TextStyle(color: screwMuted, fontSize: 8))
             ]),
-          ])),
+          ]))),
       if (session.phase == SessionPhase.powerSpyReveal &&
           session.privateRevealCard != null)
         Padding(
